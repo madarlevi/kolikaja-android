@@ -1,0 +1,12 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 madarlevi
+* text=auto eol=lf
+*.bat text eol=crlf
+gradlew.bat text eol=crlf
+*.jar binary
+*.png binary
+*.webp binary
+*.jpg binary
+# Generated API client: collapse in diffs.
+api-client/src/** linguist-generated=true
+api-client/.openapi-generator/** linguist-generated=true
