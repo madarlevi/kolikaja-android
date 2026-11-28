@@ -16,9 +16,9 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified
       `90dc14413a731e0b943d4987c515d3db703b733915d50e4ac08f77c4e2a1f859`.
 - [x] Generated Kotlin client in `api-client/` (OpenAPI Generator 7.28.0; 182 source files); generation
       verified deterministic locally.
-- [~] CI (`.github/workflows/ci.yml`): contract download + checksum + regeneration diff, gitleaks, actionlint;
-      Android build job (JDK 17, Android SDK, ktlint, detekt, unit tests, assembleDebug, APK artifact) skipped
-      until the Gradle project exists. First run: see the verification log.
+- [x] CI (`.github/workflows/ci.yml`): contract download + checksum + regeneration diff, gitleaks, actionlint
+      verified green (verification log); Android build job (JDK 17, Android SDK, ktlint, detekt, unit tests,
+      assembleDebug, APK artifact) skipped until the Gradle project exists.
 
 ## Phase 5 – Android application (not started; do not start before the maintainer asks)
 - [ ] Gradle project (Kotlin DSL, version catalog, ktlint, detekt), `api-client` module build file
@@ -41,3 +41,5 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified
 |------|------|--------|
 | 2026-11-26 | Client generation (local, Windows, OpenAPI Generator 7.28.0) | PASS: 182 Kotlin files + VERSION; repeated run gives an identical tree hash; no CR line endings; no timestamps. |
 | 2026-11-26 | Android build | NOT VERIFIED: no Gradle project yet (phase 5); local environment has no Android SDK. |
+| 2026-11-28 | First CI run (initial push to `main`): https://github.com/madarlevi/kolikaja-android/actions/runs/46130330759 | Contract job PASS: downloaded `openapi-v0.1.0.yaml` from the madarlevi/kolikaja release, checksum matches, the client regenerated on Linux is identical to the committed `api-client/` (generated on Windows), so generation is deterministic across platforms; actionlint PASS; Android build job skipped (no Gradle project yet). gitleaks could not run: on the first push to an empty repository gitleaks-action scans `<first commit>^..<head>` and the root commit has no parent (git error; "no leaks found in partial scan"). |
+| 2026-11-28 | Full CI run (`workflow_dispatch`, whole history): https://github.com/madarlevi/kolikaja-android/actions/runs/46130434700 | PASS: gitleaks over the whole history, contract and client check, actionlint; Android build job skipped (no Gradle project yet). Later pushes have a valid range, so the first-push problem does not recur. |
