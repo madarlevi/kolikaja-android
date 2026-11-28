@@ -58,7 +58,7 @@ data class Notification (
 
     /* Kind-specific identifiers and short display texts, for example `{\"meal_id\": \"...\", \"meal_name\": \"Rántott sajt\"}` for `comment.created` or `{\"announcement_id\": \"...\", \"title\": \"...\"}` for `announcement.published`. Clients build the localized message from `kind` and these fields.  */
     @Contextual @SerialName(value = "payload")
-    val payload: kotlin.collections.Map<kotlin.String, kotlin.Any>,
+    val payload: kotlinx.serialization.json.JsonObject,
 
     /* Number of grouped events (for example new comments on the same meal). */
     @SerialName(value = "occurrences")
