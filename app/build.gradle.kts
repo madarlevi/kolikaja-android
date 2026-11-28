@@ -40,7 +40,8 @@ android {
     }
 
     packaging {
-        resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/versions/9/previous-compilation-data.bin")
+        // Licence files of dependencies are kept (no AL2.0/LGPL2.1 exclusion).
+        resources.excludes += setOf("/META-INF/versions/9/previous-compilation-data.bin")
     }
 
     testOptions {

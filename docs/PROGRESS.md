@@ -35,6 +35,16 @@ unsigned R8 release build; debug APK uploaded as the `kolikaja-debug-apk` artifa
   rules, number formatting and error mapping; MockWebServer test of the real OkHttp stack (6 parallel 401s → one
   refresh; refused refresh logs out; 5xx keeps the session)
 
+### Legal audit (2026-11-28, Android MVP)
+`legal-auditor` subagent on commit 501e2ef (it also inspected the CI-built debug APK): 0 critical, 0 high, 3 medium,
+3 low; PASS for LICENSE, identifier, copyright, placeholders, claims, rating labels (byte-identical), README, generated
+code and third-party trademarks. Fixed (A-14): third-party notices and licence texts in the app and next to the APK,
+`THIRD_PARTY_LICENSES.md` (medium); privacy and terms links before registration (medium); About and licences reachable
+without a session, licence text viewable, redistribution statement (medium); header on `gradle-wrapper.properties`,
+trademark and warranty wording, no exclusion of dependency licence files (low). Open: `TRADEMARKS.md` of
+madarlevi/kolikaja does not exist yet (the server's `trademarks_url` is shown when set); release APK contents and the
+About screen on a device not checked (no Android SDK locally); maintainer review of the Hungarian legal wording.
+
 ### Security review (2026-11-28, Android MVP)
 `security-reviewer` subagent on commit c80bb7d: 1 high, 2 medium, 5 low, 7 info. All fixed in this branch
 except the items recorded in A-13; not re-reviewed by the subagent, the CI run is the verification.
@@ -51,13 +61,13 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 | low | L-5 redirects could resend passwords or refresh tokens | `followRedirects(false)`, `followSslRedirects(false)` |
 | info | I-1 rating outside 1–5 crashed; I-2 corrupt DataStore crashed; I-3 immediate retry with a failed refresh token; I-4 broad R8 keep; I-6 `toString` of the login state; I-7 bearer token to foreign hosts | Fixed (clamp, `ReplaceFileCorruptionHandler`, 10 s back-off, narrowed keep rules, `toString` override, host check) |
 | info | I-5 release build not built in CI; no wrapper/verification metadata | `assembleRelease` (unsigned) added to CI; wrapper and verification metadata recorded in A-09/A-13 |
-- [ ] Features from madarlevi/kolikaja SPEC §8: authentication, dormitory selection, today's menu, weekly menu,
+- [~] Features from madarlevi/kolikaja SPEC §8 (MVP above covers authentication, dormitory selection, menus and rating; the rest is open): authentication, dormitory selection, today's menu, weekly menu,
       meal details, ratings, comments, photo upload, profiles, notifications, settings, About / Legal
-- [ ] Localization (Hungarian default, English), exact rating labels, dark theme
-- [ ] Tests (unit, ViewModel, UI)
+- [x] Localization (Hungarian default, English), exact rating labels, dark theme (MVP, A-11)
+- [~] Tests: unit and MockWebServer tests exist (MVP); ViewModel and UI tests open
 - [x] Build verification in CI: https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032
 - [x] Security gate: CI green + `security-reviewer` subagent; the high finding and all medium/low findings fixed (A-13)
-- [ ] Legal: THIRD_PARTY_LICENSES for Gradle dependencies, About screen audit
+- [x] Legal: THIRD_PARTY_LICENSES for the APK components, About screen audit (A-14; legal audit 2026-11-28)
 
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).

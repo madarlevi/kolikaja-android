@@ -136,6 +136,9 @@ jobs:
         with:
           # Debug build for testing only: debuggable, allows plain HTTP to test servers.
           name: kolikaja-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            LICENSE
+            THIRD_PARTY_LICENSES.md
           if-no-files-found: error
           retention-days: 14

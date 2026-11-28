@@ -16,6 +16,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -74,7 +75,7 @@ class ServerViewModel(private val container: AppContainer) : ViewModel() {
 }
 
 @Composable
-fun ServerScreen() {
+fun ServerScreen(onAbout: () -> Unit) {
     val vm = appViewModel { ServerViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
     val allowHttp = appContainer().allowHttp
@@ -105,5 +106,6 @@ fun ServerScreen() {
         Button(onClick = vm::connect, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
             if (state.busy) CircularProgressIndicator(Modifier.padding(2.dp)) else Text(stringResource(R.string.server_connect))
         }
+        TextButton(onClick = onAbout) { Text(stringResource(R.string.about_title)) }
     }
 }

@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -33,6 +34,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import io.github.madarlevi.kolikaja.R
+import io.github.madarlevi.kolikaja.api.models.InstanceMeta
 import io.github.madarlevi.kolikaja.api.models.NativeLoginRequest
 import io.github.madarlevi.kolikaja.api.models.RegisterRequest
 import io.github.madarlevi.kolikaja.core.AppContainer
@@ -44,7 +46,9 @@ import io.github.madarlevi.kolikaja.core.ui.appContainer
 import io.github.madarlevi.kolikaja.core.ui.appViewModel
 import io.github.madarlevi.kolikaja.core.ui.errorText
 import io.github.madarlevi.kolikaja.core.ui.fieldReasonRes
+import io.github.madarlevi.kolikaja.core.ui.openExternalLink
 import io.github.madarlevi.kolikaja.core.ui.theme.LocalKoliKajaColors
+import io.github.madarlevi.kolikaja.feature.about.LegalLinks
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -66,6 +70,17 @@ data class AuthUiState(
 class AuthViewModel(private val container: AppContainer, private val serverUrl: String) : ViewModel() {
     private val mutableState = MutableStateFlow(AuthUiState())
     val state: StateFlow<AuthUiState> = mutableState.asStateFlow()
+
+    /** The server's public information, for its privacy and terms links before registering. */
+    private val mutableMeta = MutableStateFlow<InstanceMeta?>(null)
+    val meta: StateFlow<InstanceMeta?> = mutableMeta.asStateFlow()
+
+    init {
+        viewModelScope.launch {
+            val result = apiCall { container.apiFactory.meta(serverUrl).getInstanceMeta() }
+            if (result is ApiResult.Ok) mutableMeta.value = result.value
+        }
+    }
 
     fun setRegister(register: Boolean) = mutableState.update { it.copy(register = register, error = null) }
 
@@ -116,9 +131,11 @@ class AuthViewModel(private val container: AppContainer, private val serverUrl: 
 }
 
 @Composable
-fun AuthScreen(serverUrl: String) {
+fun AuthScreen(serverUrl: String, onAbout: () -> Unit) {
     val vm = appViewModel(key = "auth-$serverUrl") { AuthViewModel(it, serverUrl) }
     val state by vm.state.collectAsStateWithLifecycle()
+    val meta by vm.meta.collectAsStateWithLifecycle()
+    val uri = LocalUriHandler.current
     val container = appContainer()
     val passwordHint: (@Composable () -> Unit)? = if (state.register) {
         { Text(stringResource(R.string.auth_password_hint)) }
@@ -168,6 +185,11 @@ fun AuthScreen(serverUrl: String) {
             modifier = Modifier.fillMaxWidth()
         )
         state.error?.let { Text(errorText(it), color = MaterialTheme.colorScheme.error) }
+        // The operator's privacy policy and terms are offered before an account is created.
+        val m = meta
+        if (state.register && m != null) {
+            LegalLinks(m) { openExternalLink(uri, it, container.allowHttp) }
+        }
         Button(onClick = vm::submit, enabled = !state.busy, modifier = Modifier.fillMaxWidth()) {
             when {
                 state.busy -> CircularProgressIndicator(Modifier.padding(2.dp))
@@ -179,6 +201,7 @@ fun AuthScreen(serverUrl: String) {
         TextButton(onClick = { scope.launch { container.sessionManager.forgetServer() } }) {
             Text(stringResource(R.string.auth_change_server))
         }
+        TextButton(onClick = onAbout) { Text(stringResource(R.string.about_title)) }
     }
 }
 

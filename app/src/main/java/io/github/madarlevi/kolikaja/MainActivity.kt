@@ -14,6 +14,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.compose.NavHost
@@ -23,6 +26,7 @@ import io.github.madarlevi.kolikaja.core.auth.DormitoryRef
 import io.github.madarlevi.kolikaja.core.ui.LoadingState
 import io.github.madarlevi.kolikaja.core.ui.appContainer
 import io.github.madarlevi.kolikaja.core.ui.theme.KoliKajaTheme
+import io.github.madarlevi.kolikaja.feature.about.AboutFlow
 import io.github.madarlevi.kolikaja.feature.auth.AuthScreen
 import io.github.madarlevi.kolikaja.feature.dormitories.DormitoriesScreen
 import io.github.madarlevi.kolikaja.feature.meal.MealScreen
@@ -58,17 +62,19 @@ fun KoliKajaApp() {
     val serverUrl = state.serverUrl
     // Screens and ViewModels are scoped to the server and user they were created for.
     val scopeKey = "$serverUrl|${state.session?.userId}"
+    var showAbout by rememberSaveable { mutableStateOf(false) }
     when {
         !state.loaded -> LoadingState()
-        serverUrl == null -> ServerScreen()
-        state.session == null -> AuthScreen(serverUrl)
+        showAbout -> AboutFlow(serverUrl, onClose = { showAbout = false })
+        serverUrl == null -> ServerScreen(onAbout = { showAbout = true })
+        state.session == null -> AuthScreen(serverUrl, onAbout = { showAbout = true })
         dormitory == null -> DormitoriesScreen(scopeKey)
-        else -> key(scopeKey, dormitory.id) { MainNavigation(dormitory) }
+        else -> key(scopeKey, dormitory.id) { MainNavigation(serverUrl, dormitory) }
     }
 }
 
 @Composable
-private fun MainNavigation(dormitory: DormitoryRef) {
+private fun MainNavigation(serverUrl: String, dormitory: DormitoryRef) {
     val nav = rememberNavController()
     NavHost(navController = nav, startDestination = "menu") {
         composable("menu") {
@@ -81,6 +87,7 @@ private fun MainNavigation(dormitory: DormitoryRef) {
         composable("meal/{mealId}") { entry ->
             MealScreen(dormitory.id, entry.arguments?.getString("mealId").orEmpty(), onBack = { nav.popBackStack() })
         }
-        composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }) }
+        composable("settings") { SettingsScreen(onBack = { nav.popBackStack() }, onAbout = { nav.navigate("about") }) }
+        composable("about") { AboutFlow(serverUrl, onClose = { nav.popBackStack() }) }
     }
 }

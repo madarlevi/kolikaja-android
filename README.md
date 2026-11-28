@@ -1,3 +1,6 @@
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 madarlevi -->
+
 # KoliKaja for Android
 
 Native Android client (Kotlin, Jetpack Compose, Material 3) of **KoliKaja**, the self-hostable,
@@ -50,6 +53,9 @@ This program is free software: you can redistribute it and/or modify it under th
 Foundation. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE) for details. Commercial use is
 permitted under the terms of the license.
 
-The KoliKaja name and logo may be subject to separate trademark rules, which will be published in
-`TRADEMARKS.md` of madarlevi/kolikaja. The AGPL license does not grant trademark rights; forks may
-redistribute the code under their own names.
+The app contains third-party open-source components; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
+Their licence texts are also shown in the app under "About and licences".
+
+The AGPL licenses the code, not the name "KoliKaja". The rules for the name will be published in
+`TRADEMARKS.md` of madarlevi/kolikaja; they do not restrict any right the AGPL grants. Forks are welcome
+under a different name.

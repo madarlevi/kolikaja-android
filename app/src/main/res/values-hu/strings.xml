@@ -102,7 +102,7 @@
     <string name="meal_not_recommend">Nem ajánlom</string>
     <string name="meal_recommendations">%1$d ajánlja · %2$d nem</string>
     <string name="meal_allergens_none_given">Nincs megadva allergéninformáció. Kétség esetén kérdezd a konyhát.</string>
-    <string name="meal_allergen_disclaimer">Az allergéninformációt a kollégium munkatársai adják meg, és hibás lehet. Mindig egyeztess a konyhával.</string>
+    <string name="meal_allergen_disclaimer">Az allergéninformációt a kollégium menüszerkesztői adják meg, és hibás lehet. Mindig egyeztess a konyhával.</string>
 
     <string name="allergen_gluten">glutén</string>
     <string name="allergen_crustaceans">rákfélék</string>
@@ -126,11 +126,15 @@
     <string name="settings_logout">Kijelentkezés</string>
     <string name="settings_about">Névjegy</string>
     <string name="about_version">KoliKaja Androidra %1$s</string>
-    <string name="about_license">A KoliKaja szabad szoftver, a GNU Affero General Public License 3.0 (csak ez a verzió, AGPL-3.0-only) alatt. Semmilyen garanciát nem vállalunk.</string>
+    <string name="about_license">A KoliKaja Androidra szabad szoftver: a GNU Affero General Public License 3. verziója (csak ez a verzió, AGPL-3.0-only) szerint továbbadhatod és módosíthatod. A vonatkozó jogszabályok által megengedett mértékben semmilyen garancia nem vonatkozik rá; a részleteket a licenc tartalmazza.</string>
     <string name="about_source_app">Az alkalmazás forráskódja</string>
     <string name="about_source_server">A szerver forráskódja (%1$s)</string>
     <string name="about_privacy">A szerver adatkezelési tájékoztatója</string>
     <string name="about_terms">A szerver felhasználási feltételei</string>
     <string name="about_operator">Üzemeltetői kapcsolat: %1$s</string>
-    <string name="about_trademark">A KoliKaja nevet az AGPL nem engedélyezi. A forkok használjanak más nevet.</string>
+    <string name="about_trademark">Az AGPL a kódra ad engedélyt, a „KoliKaja” névre nem. A névre vonatkozó szabályok nem korlátozzák az AGPL által adott jogokat. A forkokat szívesen látjuk más néven.</string>
+    <string name="about_title">Névjegy és licencek</string>
+    <string name="about_view_license">Licenc (AGPL-3.0-only)</string>
+    <string name="about_open_source">Nyílt forráskódú összetevők</string>
+    <string name="about_trademarks">A szerver védjegyszabályai</string>
 </resources>
