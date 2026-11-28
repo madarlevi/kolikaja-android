@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 madarlevi -->
+<resources>
+    <color name="bg_dark">#FF0E1116</color>
+    <color name="accent_dark">#FFFF8A3D</color>
+</resources>

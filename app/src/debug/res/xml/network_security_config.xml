@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 madarlevi -->
+<!-- Debug builds only: plain HTTP is allowed for local test servers (for example the Docker
+     Compose stack at http://10.0.2.2:8080 from the emulator). Never used by release builds. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>

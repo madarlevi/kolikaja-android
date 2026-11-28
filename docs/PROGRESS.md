@@ -20,9 +20,17 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified
       verified green (verification log); Android build job (JDK 17, Android SDK, ktlint, detekt, unit tests,
       assembleDebug, APK artifact) skipped until the Gradle project exists.
 
-## Phase 5 – Android application (not started; do not start before the maintainer asks)
-- [ ] Gradle project (Kotlin DSL, version catalog, ktlint, detekt), `api-client` module build file
-- [ ] Core: network (generated client, interceptors, single refresh), auth (Keystore token store), DI
+## Phase 5 – Android application (MVP started 2026-11-28 at the maintainer's request, kolikaja D-13)
+Branch `feat/android-mvp`. Nothing below is verified until the CI run URL is recorded.
+- [!] Gradle project (Kotlin DSL, version catalog, ktlint, detekt), `api-client` module build file (A-07, A-08, A-09)
+- [!] Core: network (generated client, bearer interceptor, single-flight refresh authenticator), auth (Keystore
+  AES-GCM token store in DataStore), manual DI (A-06, A-10)
+- [!] MVP screens: server address (checks `GET /meta`), login/registration, dormitory list/search/join, today and
+  week menus with one-tap rating and undo, meal detail (statistics, recommendation, delete rating, allergen
+  disclaimer), settings/About (AGPL notice, source links of app and server, operator links), logout
+- [!] Localization (Hungarian `values-hu`, English `values`), exact rating labels, dark theme (A-11)
+- [!] Unit tests: server URL rules, error envelope parsing, single-flight refresh and logout on refusal, number
+  formatting and error mapping
 - [ ] Features from madarlevi/kolikaja SPEC §8: authentication, dormitory selection, today's menu, weekly menu,
       meal details, ratings, comments, photo upload, profiles, notifications, settings, About / Legal
 - [ ] Localization (Hungarian default, English), exact rating labels, dark theme

@@ -3,8 +3,23 @@
 Native Android client (Kotlin, Jetpack Compose, Material 3) of **KoliKaja**, the self-hostable,
 open-source food menu and community rating platform for dormitories.
 
-> **Status: pre-alpha.** This repository currently contains the project rules, the CI pipeline and the API
-> client generated from the contract release `v0.1.0`. The app itself is built in phase 5.
+> **Status: MVP for testing (0.1.0).** Connect to a KoliKaja server, register or log in, pick or join a
+> dormitory, see today's and this week's menu, rate meals with one tap (1–5) and recommend them. Comments,
+> photos, invitations and notifications come later.
+
+## Try it (debug APK)
+1. Start a server: follow the quick start in
+   [madarlevi/kolikaja](https://github.com/madarlevi/kolikaja#quick-start-docker) (`docker compose up -d --build`),
+   then optionally load the demo dormitory with `docker compose exec api /app/admin demo-data --owner-email <you>`.
+2. Download the APK: open the latest successful run of the
+   [CI workflow](https://github.com/madarlevi/kolikaja-android/actions/workflows/ci.yml) and download the
+   `kolikaja-debug-apk` artifact (a ZIP with the APK; you need to be signed in to GitHub).
+3. Install it (allow installing from this source when Android asks, or `adb install app-debug.apk`). The debug
+   build is installed as "KoliKaja" with the ID `io.github.madarlevi.kolikaja.debug` next to future releases.
+4. Enter the server address: `http://10.0.2.2:8080` in the Android emulator, or
+   `http://<computer's LAN IP>:8080` on a phone on the same Wi-Fi (start the server with
+   `HTTP_BIND=0.0.0.0 docker compose up -d`). Debug builds accept plain `http://` for such test servers;
+   release builds will require `https://`.
 
 ## How it fits together
 - The API, web app, deployment and the API contract live in
@@ -16,9 +31,12 @@ open-source food menu and community rating platform for dormitories.
   committed client differs.
 
 ## Development
-- Requirements (phase 5): JDK 17, Android SDK, Node.js (for the pinned OpenAPI Generator wrapper).
+- Requirements: JDK 17, Android SDK (compileSdk 36), Gradle 8.14.3 (pinned in
+  `gradle/wrapper/gradle-wrapper.properties`; Android Studio uses it), Node.js for the pinned OpenAPI
+  Generator wrapper.
 - Regenerate the client: `scripts/gen-client.sh`
-- Build and checks (once the Gradle project exists): `./gradlew ktlintCheck detekt testDebugUnitTest assembleDebug`
+- Build and checks: `gradle ktlintCheck detekt testDebugUnitTest assembleDebug` (the wrapper scripts are added
+  later, see `docs/DECISIONS.md` A-09).
 - GitHub Actions is the verification environment; see [`docs/PROGRESS.md`](docs/PROGRESS.md) for CI run links.
 
 ## Security

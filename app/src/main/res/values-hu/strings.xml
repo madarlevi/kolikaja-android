@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 madarlevi -->
+<resources>
+    <!-- Exact labels from madarlevi/kolikaja docs/DECISIONS.md (UTF-8, do not change). -->
+    <string name="rating_label_1">Le se menj</string>
+    <string name="rating_label_2">Ha nem vagy éhenhalás szélén, hagyd</string>
+    <string name="rating_label_3">Ehető, ha nincs más</string>
+    <string name="rating_label_4">Amúgy eskü nem olyan szar</string>
+    <string name="rating_label_5">Már határozottan ehetőnek nevezhető</string>
+
+    <string name="action_retry">Újra</string>
+    <string name="action_cancel">Mégse</string>
+    <string name="action_back">Vissza</string>
+    <string name="action_undo">Visszavonás</string>
+    <string name="loading">Betöltés…</string>
+    <string name="error_network">A szerver nem érhető el. Ellenőrizd a kapcsolatot és a szerver címét.</string>
+    <string name="error_generic">Hiba történt. Próbáld újra.</string>
+    <string name="error_with_request_id">%1$s (kérés: %2$s)</string>
+    <string name="error_rate_limited">Túl sok próbálkozás. Várj egy kicsit.</string>
+    <string name="error_session_ended">A munkamenet lejárt. Jelentkezz be újra.</string>
+    <string name="error_forbidden">Ehhez nincs jogosultságod.</string>
+    <string name="error_not_found">Nem található. Lehet, hogy törölték.</string>
+    <string name="error_suspended">A fiókod ebben a kollégiumban egyelőre csak olvasható.</string>
+    <string name="error_banned">Ki vagy tiltva ebből a kollégiumból.</string>
+    <string name="error_account_banned">Ez a fiók ki van tiltva ezen a szerveren.</string>
+    <string name="error_rating_closed">Ezt az ételt most nem lehet értékelni.</string>
+    <string name="error_validation">Ellenőrizd a megjelölt mezőket.</string>
+
+    <string name="server_title">Csatlakozás szerverhez</string>
+    <string name="server_intro">A KoliKaja saját szerveren fut. Add meg a kollégiumod KoliKaja-szerverének címét.</string>
+    <string name="server_url_label">Szerver címe</string>
+    <string name="server_url_hint_debug">Emulátor: http://10.0.2.2:8080 · Telefon ugyanazon a Wi-Fin: http://&lt;számítógép IP&gt;:8080</string>
+    <string name="server_connect">Csatlakozás</string>
+    <string name="server_error_invalid_url">Teljes címet adj meg https:// előtaggal (tesztverzióban http:// is lehet).</string>
+    <string name="server_error_https_required">Ez a verzió csak https:// szerverhez csatlakozik.</string>
+    <string name="server_error_not_kolikaja">Ez a szerver nem KoliKaja API (v1).</string>
+    <string name="server_connected">Csatlakozva: %1$s</string>
+
+    <string name="auth_login_tab">Bejelentkezés</string>
+    <string name="auth_register_tab">Regisztráció</string>
+    <string name="auth_email">E-mail-cím</string>
+    <string name="auth_password">Jelszó</string>
+    <string name="auth_password_hint">Legalább 12 karakter</string>
+    <string name="auth_display_name">Megjelenített név</string>
+    <string name="auth_login_button">Bejelentkezés</string>
+    <string name="auth_register_button">Fiók létrehozása</string>
+    <string name="auth_invalid_credentials">Hibás e-mail-cím vagy jelszó.</string>
+    <string name="auth_email_taken">Ezzel az e-mail-címmel már van fiók.</string>
+    <string name="auth_registered">A fiók elkészült, be vagy jelentkezve.</string>
+    <string name="auth_server_line">Szerver: %1$s</string>
+    <string name="auth_change_server">Szerver módosítása</string>
+    <string name="field_too_short">Túl rövid</string>
+    <string name="field_too_long">Túl hosszú</string>
+    <string name="field_too_common">Túl gyakori, válassz mást</string>
+    <string name="field_invalid">Érvénytelen érték</string>
+
+    <string name="dormitories_title">Kollégiumok</string>
+    <string name="dormitories_mine">Kollégiumaim</string>
+    <string name="dormitories_none">Még egy kollégiumnak sem vagy tagja. Keress egy nyilvánosat lent, vagy kérj meghívót a kollégiumodtól.</string>
+    <string name="dormitories_search_label">Nyilvános kollégiumok keresése</string>
+    <string name="dormitories_search_empty">Nincs találat a nyilvános kollégiumok között.</string>
+    <string name="dormitories_join">Csatlakozás</string>
+    <string name="dormitories_invite_only">Csak meghívóval</string>
+    <string name="dormitories_member">Tag vagy</string>
+    <string name="dormitories_members_count">%1$d tag</string>
+    <string name="dormitories_joined">Csatlakoztál: %1$s.</string>
+    <string name="dormitories_invitation_required">Ehhez a kollégiumhoz csak meghívókóddal lehet csatlakozni.</string>
+
+    <string name="menu_today">Ma</string>
+    <string name="menu_week">Heti menü</string>
+    <string name="menu_settings">Beállítások</string>
+    <string name="menu_empty_today">Mára nincs közzétett menü.</string>
+    <string name="menu_empty_day">Nincs menü</string>
+    <string name="menu_refresh">Frissítés</string>
+    <string name="period_breakfast">Reggeli</string>
+    <string name="period_lunch">Ebéd</string>
+    <string name="period_dinner">Vacsora</string>
+    <string name="period_all_day">Egész nap</string>
+    <string name="stats_no_ratings">Még nincs értékelés</string>
+    <plurals name="stats_rating_count">
+        <item quantity="one">%1$s · %2$d értékelés</item>
+        <item quantity="other">%1$s · %2$d értékelés</item>
+    </plurals>
+    <plurals name="stats_count_only">
+        <item quantity="one">%1$d értékelés</item>
+        <item quantity="other">%1$d értékelés</item>
+    </plurals>
+    <string name="rating_saved">Értékelés mentve: %1$s</string>
+    <string name="rating_removed">Értékelés törölve</string>
+    <string name="rating_control_label">A te értékelésed</string>
+    <string name="rating_segment_description">%1$d az 5-ből: %2$s</string>
+    <string name="rating_not_yet_open">A tálalás napjától lehet értékelni.</string>
+    <string name="rating_closed">Az értékelési idő lejárt.</string>
+    <string name="rating_delete">Értékelés törlése</string>
+    <string name="allergens_line">Allergének: %1$s</string>
+
+    <string name="meal_title">Étel</string>
+    <string name="meal_distribution">Így értékelték mások</string>
+    <string name="meal_trusted_average">Megbízható értékelők: %1$s</string>
+    <string name="meal_recommend">Ajánlom</string>
+    <string name="meal_not_recommend">Nem ajánlom</string>
+    <string name="meal_recommendations">%1$d ajánlja · %2$d nem</string>
+    <string name="meal_allergens_none_given">Nincs megadva allergéninformáció. Kétség esetén kérdezd a konyhát.</string>
+    <string name="meal_allergen_disclaimer">Az allergéninformációt a kollégium munkatársai adják meg, és hibás lehet. Mindig egyeztess a konyhával.</string>
+
+    <string name="allergen_gluten">glutén</string>
+    <string name="allergen_crustaceans">rákfélék</string>
+    <string name="allergen_eggs">tojás</string>
+    <string name="allergen_fish">hal</string>
+    <string name="allergen_peanuts">földimogyoró</string>
+    <string name="allergen_soybeans">szója</string>
+    <string name="allergen_milk">tej</string>
+    <string name="allergen_tree_nuts">diófélék</string>
+    <string name="allergen_celery">zeller</string>
+    <string name="allergen_mustard">mustár</string>
+    <string name="allergen_sesame">szezám</string>
+    <string name="allergen_sulphites">szulfitok</string>
+    <string name="allergen_lupin">csillagfürt</string>
+    <string name="allergen_molluscs">puhatestűek</string>
+
+    <string name="settings_title">Beállítások</string>
+    <string name="settings_account">Fiók</string>
+    <string name="settings_server">Szerver</string>
+    <string name="settings_change_dormitory">Kollégium váltása</string>
+    <string name="settings_logout">Kijelentkezés</string>
+    <string name="settings_about">Névjegy</string>
+    <string name="about_version">KoliKaja Androidra %1$s</string>
+    <string name="about_license">A KoliKaja szabad szoftver, a GNU Affero General Public License 3.0 (csak ez a verzió, AGPL-3.0-only) alatt. Semmilyen garanciát nem vállalunk.</string>
+    <string name="about_source_app">Az alkalmazás forráskódja</string>
+    <string name="about_source_server">A szerver forráskódja (%1$s)</string>
+    <string name="about_privacy">A szerver adatkezelési tájékoztatója</string>
+    <string name="about_terms">A szerver felhasználási feltételei</string>
+    <string name="about_operator">Üzemeltetői kapcsolat: %1$s</string>
+    <string name="about_trademark">A KoliKaja nevet az AGPL nem engedélyezi. A forkok használjanak más nevet.</string>
+</resources>

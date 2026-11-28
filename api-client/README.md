@@ -7,4 +7,5 @@ kotlinx.serialization) from the KoliKaja contract release pinned in `api-version
 - Do not edit generated files; CI regenerates them and fails on any difference.
 - Generated files carry no SPDX header. They are derived from the KoliKaja API contract and are distributed
   under the license of this repository (AGPL-3.0-only, Copyright (C) 2026 madarlevi).
-- The Gradle build file of this module (`build.gradle.kts`) is written by hand in phase 5.
+- The Gradle build file of this module (`build.gradle.kts`) is written by hand (Kotlin JVM library; versions in
+  `gradle/libs.versions.toml`).
