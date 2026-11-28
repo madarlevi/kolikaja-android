@@ -5,7 +5,9 @@
 # - contract: downloads the contract release pinned in api-version.txt, verifies api-contract.sha256,
 #   regenerates api-client/ and fails if the result differs from the committed client.
 # - android: JDK 17, Android SDK, ktlint, detekt, unit tests, assembleDebug, debug APK artifact.
-#   Skipped until the Gradle project (settings.gradle.kts) exists.
+#   Skipped until the Gradle project (settings.gradle.kts) exists. Gradle itself is installed by
+#   gradle/actions/setup-gradle in the version pinned in gradle/wrapper/gradle-wrapper.properties
+#   (no wrapper JAR is committed yet, docs/DECISIONS.md A-09).
 # Third-party actions are pinned to full commit SHAs; only GITHUB_TOKEN is used.
 name: CI
 
@@ -27,6 +29,7 @@ concurrency:
 env:
   NODE_VERSION: "24"
   JAVA_VERSION: "17"
+  GRADLE_VERSION: "8.14.3"
   ACTIONLINT_VERSION: "v1.7.12"
 
 jobs:
@@ -120,18 +123,22 @@ jobs:
           java-version: ${{ env.JAVA_VERSION }}
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4.0.4
       - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-      - name: ktlint
-        run: ./gradlew --no-daemon ktlintCheck
-      - name: detekt
-        run: ./gradlew --no-daemon detekt
-      - name: Unit tests
-        run: ./gradlew --no-daemon testDebugUnitTest
-      - name: Assemble debug APK
-        run: ./gradlew --no-daemon assembleDebug
+        with:
+          gradle-version: ${{ env.GRADLE_VERSION }}
+      - name: Gradle version matches gradle-wrapper.properties
+        run: grep -q "gradle-${GRADLE_VERSION}-bin.zip" gradle/wrapper/gradle-wrapper.properties
+      # One invocation with --continue reports every failing check at once; the job still fails.
+      # assembleRelease (unsigned) checks the R8 rules and the release network configuration.
+      - name: ktlint, detekt, unit tests, debug APK and release build
+        run: gradle --no-daemon --continue ktlintCheck detekt testDebugUnitTest assembleDebug assembleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          # Debug build for testing only: debuggable, allows plain HTTP to test servers.
           name: kolikaja-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: |
+            app/build/outputs/apk/debug/*.apk
+            LICENSE
+            THIRD_PARTY_LICENSES.md
           if-no-files-found: error
           retention-days: 14

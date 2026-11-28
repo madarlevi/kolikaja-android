@@ -4,7 +4,10 @@
 OpenAPI Generator (version pinned in `openapitools.json`, generator `kotlin`, library `jvm-retrofit2`,
 kotlinx.serialization) from the KoliKaja contract release pinned in `api-version.txt`.
 
-- Do not edit generated files; CI regenerates them and fails on any difference.
+- Do not edit generated files; CI regenerates them and fails on any difference. `gen-client.sh` applies a
+  scripted, reproducible post-processing step (duplicate imports, free-form JSON objects; docs/DECISIONS.md A-12).
+- OpenAPI Generator states that generated code is not subject to the generator's own licence (its README §3.4).
 - Generated files carry no SPDX header. They are derived from the KoliKaja API contract and are distributed
   under the license of this repository (AGPL-3.0-only, Copyright (C) 2026 madarlevi).
-- The Gradle build file of this module (`build.gradle.kts`) is written by hand in phase 5.
+- The Gradle build file of this module (`build.gradle.kts`) is written by hand (Kotlin JVM library; versions in
+  `gradle/libs.versions.toml`).

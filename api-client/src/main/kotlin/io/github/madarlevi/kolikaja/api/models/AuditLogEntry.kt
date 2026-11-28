@@ -86,7 +86,7 @@ data class AuditLogEntry (
     val requestId: kotlin.String?,
 
     @Contextual @SerialName(value = "metadata")
-    val metadata: kotlin.collections.Map<kotlin.String, kotlin.Any>
+    val metadata: kotlinx.serialization.json.JsonObject
 
 ) {
 

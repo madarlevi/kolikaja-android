@@ -20,16 +20,54 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified
       verified green (verification log); Android build job (JDK 17, Android SDK, ktlint, detekt, unit tests,
       assembleDebug, APK artifact) skipped until the Gradle project exists.
 
-## Phase 5 – Android application (not started; do not start before the maintainer asks)
-- [ ] Gradle project (Kotlin DSL, version catalog, ktlint, detekt), `api-client` module build file
-- [ ] Core: network (generated client, interceptors, single refresh), auth (Keystore token store), DI
-- [ ] Features from madarlevi/kolikaja SPEC §8: authentication, dormitory selection, today's menu, weekly menu,
+## Phase 5 – Android application (MVP started 2026-11-28 at the maintainer's request, kolikaja D-13)
+Branch `feat/android-mvp`, PR #2. Verified by CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032 (ktlint, detekt, unit tests, debug APK,
+unsigned R8 release build; debug APK uploaded as the `kolikaja-debug-apk` artifact, 12 993 417 bytes).
+- [x] Gradle project (Kotlin DSL, version catalog, ktlint, detekt), `api-client` module build file (A-07, A-08, A-09)
+- [x] Core: network (generated client, bearer interceptor, single-flight refresh authenticator), auth (Keystore
+  AES-GCM token store in DataStore), manual DI (A-06, A-10)
+- [x] MVP screens: server address (checks `GET /meta`), login/registration, dormitory list/search/join, today and
+  week menus with one-tap rating and undo, meal detail (statistics, recommendation, delete rating, allergen
+  disclaimer), settings/About (AGPL notice, source links of app and server, operator links), logout
+- [x] Localization (Hungarian `values-hu`, English `values`), exact rating labels, dark theme (A-11)
+- [x] Unit tests: server URL rules, error envelope parsing, single-flight refresh and logout on refusal, session
+  races (logout/login during a refresh, session for another server), failed-refresh back-off, external link
+  rules, number formatting and error mapping; MockWebServer test of the real OkHttp stack (6 parallel 401s → one
+  refresh; refused refresh logs out; 5xx keeps the session)
+
+### Legal audit (2026-11-28, Android MVP)
+`legal-auditor` subagent on commit 501e2ef (it also inspected the CI-built debug APK): 0 critical, 0 high, 3 medium,
+3 low; PASS for LICENSE, identifier, copyright, placeholders, claims, rating labels (byte-identical), README, generated
+code and third-party trademarks. Fixed (A-14): third-party notices and licence texts in the app and next to the APK,
+`THIRD_PARTY_LICENSES.md` (medium); privacy and terms links before registration (medium); About and licences reachable
+without a session, licence text viewable, redistribution statement (medium); header on `gradle-wrapper.properties`,
+trademark and warranty wording, no exclusion of dependency licence files (low). Open: `TRADEMARKS.md` of
+madarlevi/kolikaja does not exist yet (the server's `trademarks_url` is shown when set); release APK contents and the
+About screen on a device not checked (no Android SDK locally); maintainer review of the Hungarian legal wording.
+
+### Security review (2026-11-28, Android MVP)
+`security-reviewer` subagent on commit c80bb7d: 1 high, 2 medium, 5 low, 7 info. All fixed in this branch
+except the items recorded in A-13; not re-reviewed by the subagent, the CI run is the verification.
+
+| Sev | Finding | Resolution |
+|-----|---------|------------|
+| high | H-1 login could go to the previous server after "Change server"; tokens of server A could be stored for server B; login form kept the previous user's input | The login screen is created per server and reads it at submit time; `startSession` stores tokens only for the server the login went to; screens reset after success; ViewModels outside the navigation graph are keyed by server and user |
+| medium | M-1 shared OkHttp dispatcher could deadlock the refresh | Unauthenticated calls (refresh, login, meta, logout) use their own dispatcher; MockWebServer test with 6 parallel 401s |
+| medium | M-2 a late refresh result could restore a logged-out session or overwrite a newer one | Results applied only if server and refresh token are unchanged; tests for logout and new login during a refresh |
+| low | L-1 logout could be cancelled by leaving the screen | Local session cleared first; server revocation in the application scope |
+| low | L-2 server-provided links opened any scheme | Only https (http in debug) with a host; failures ignored; test |
+| low | L-3 previous user's dormitory list after a user change | ViewModels keyed by server and user |
+| low | L-4 storage failure during refresh could crash the OkHttp thread or lose a token | Disk written before memory; authenticator catches failures |
+| low | L-5 redirects could resend passwords or refresh tokens | `followRedirects(false)`, `followSslRedirects(false)` |
+| info | I-1 rating outside 1–5 crashed; I-2 corrupt DataStore crashed; I-3 immediate retry with a failed refresh token; I-4 broad R8 keep; I-6 `toString` of the login state; I-7 bearer token to foreign hosts | Fixed (clamp, `ReplaceFileCorruptionHandler`, 10 s back-off, narrowed keep rules, `toString` override, host check) |
+| info | I-5 release build not built in CI; no wrapper/verification metadata | `assembleRelease` (unsigned) added to CI; wrapper and verification metadata recorded in A-09/A-13 |
+- [~] Features from madarlevi/kolikaja SPEC §8 (MVP above covers authentication, dormitory selection, menus and rating; the rest is open): authentication, dormitory selection, today's menu, weekly menu,
       meal details, ratings, comments, photo upload, profiles, notifications, settings, About / Legal
-- [ ] Localization (Hungarian default, English), exact rating labels, dark theme
-- [ ] Tests (unit, ViewModel, UI)
-- [ ] Build verification in CI (run URL)
-- [ ] Security gate: CI green + `security-reviewer` subagent, no open high/critical findings
-- [ ] Legal: THIRD_PARTY_LICENSES for Gradle dependencies, About screen audit
+- [x] Localization (Hungarian default, English), exact rating labels, dark theme (MVP, A-11)
+- [~] Tests: unit and MockWebServer tests exist (MVP); ViewModel and UI tests open
+- [x] Build verification in CI: https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032
+- [x] Security gate: CI green + `security-reviewer` subagent; the high finding and all medium/low findings fixed (A-13)
+- [x] Legal: THIRD_PARTY_LICENSES for the APK components, About screen audit (A-14; legal audit 2026-11-28)
 
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
@@ -43,3 +81,5 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified
 | 2026-11-26 | Android build | NOT VERIFIED: no Gradle project yet (phase 5); local environment has no Android SDK. |
 | 2026-11-28 | First CI run (initial push to `main`): https://github.com/madarlevi/kolikaja-android/actions/runs/46130330759 | Contract job PASS: downloaded `openapi-v0.1.0.yaml` from the madarlevi/kolikaja release, checksum matches, the client regenerated on Linux is identical to the committed `api-client/` (generated on Windows), so generation is deterministic across platforms; actionlint PASS; Android build job skipped (no Gradle project yet). gitleaks could not run: on the first push to an empty repository gitleaks-action scans `<first commit>^..<head>` and the root commit has no parent (git error; "no leaks found in partial scan"). |
 | 2026-11-28 | Full CI run (`workflow_dispatch`, whole history): https://github.com/madarlevi/kolikaja-android/actions/runs/46130434700 | PASS: gitleaks over the whole history, contract and client check, actionlint; Android build job skipped (no Gradle project yet). Later pushes have a valid range, so the first-push problem does not recur. |
+| 2026-11-28 | Android MVP, PR #2, CI runs 46150914500, 46151304259, 46152008865, 46152429433 | FAIL while bringing the build up: ktlint import layout and argument wrapping, detekt file names, generated client (duplicate imports, serialization plugin crash on `Map<String, Any>`; A-12), test call sites. Fixed one by one. |
+| 2026-11-28 | Android MVP, PR #2, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032 | PASS: contract check, gitleaks, actionlint, ktlint, detekt, unit tests, `assembleDebug`, `assembleRelease` (R8); `kolikaja-debug-apk` artifact uploaded. Not run on a device or emulator by the agent (no Android SDK locally). |

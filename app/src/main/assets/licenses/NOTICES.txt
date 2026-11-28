@@ -1,0 +1,31 @@
+KoliKaja for Android - open-source components
+
+KoliKaja for Android is licensed under the GNU Affero General Public License, version 3 only
+(AGPL-3.0-only); the full text is in AGPL-3.0.txt. Copyright (C) 2026 madarlevi.
+Source code: https://github.com/madarlevi/kolikaja-android
+
+The app contains the following third-party components. Their licence texts are included in this
+app: Apache-2.0.txt (Apache License 2.0) and protobuf-BSD-3-Clause.txt.
+
+Apache License 2.0 (Apache-2.0.txt):
+- AndroidX: activity, annotation, annotation-experimental, arch-core, autofill, collection,
+  Compose (runtime, ui, foundation, animation, material, material-ripple, material3),
+  concurrent-futures, core, core-ktx, core-viewtree, customview-poolingcontainer, datastore,
+  emoji2, graphics-path, interpolator, lifecycle, navigation, profileinstaller, savedstate,
+  startup-runtime, tracing, versionedparcelable - Copyright The Android Open Source Project
+- Kotlin standard library, kotlinx.coroutines, kotlinx.serialization - Copyright JetBrains s.r.o.
+  and Kotlin Programming Language contributors
+- Retrofit, OkHttp, Okio - Copyright Square, Inc.
+- Guava listenablefuture - Copyright The Guava Authors
+- JSpecify annotations - Copyright The JSpecify Authors
+- JetBrains annotations - Copyright JetBrains s.r.o.
+
+BSD 3-Clause License (protobuf-BSD-3-Clause.txt):
+- Protocol Buffers (relocated copy inside androidx.datastore:datastore-preferences-external-protobuf)
+  - Copyright 2008 Google Inc.
+
+Mozilla Public License 2.0:
+- Public Suffix List data inside OkHttp (okhttp3/internal/publicsuffix). Source form:
+  https://publicsuffix.org/list/public_suffix_list.dat ; licence: https://mozilla.org/MPL/2.0/
+
+The list is maintained in THIRD_PARTY_LICENSES.md of the source repository.
