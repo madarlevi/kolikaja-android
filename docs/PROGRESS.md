@@ -21,15 +21,16 @@ Status legend: `[ ]` not started · `[~]` in progress · `[x]` done and verified
       assembleDebug, APK artifact) skipped until the Gradle project exists.
 
 ## Phase 5 – Android application (MVP started 2026-11-28 at the maintainer's request, kolikaja D-13)
-Branch `feat/android-mvp`. Nothing below is verified until the CI run URL is recorded.
-- [!] Gradle project (Kotlin DSL, version catalog, ktlint, detekt), `api-client` module build file (A-07, A-08, A-09)
-- [!] Core: network (generated client, bearer interceptor, single-flight refresh authenticator), auth (Keystore
+Branch `feat/android-mvp`, PR #2. Verified by CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032 (ktlint, detekt, unit tests, debug APK,
+unsigned R8 release build; debug APK uploaded as the `kolikaja-debug-apk` artifact, 12 993 417 bytes).
+- [x] Gradle project (Kotlin DSL, version catalog, ktlint, detekt), `api-client` module build file (A-07, A-08, A-09)
+- [x] Core: network (generated client, bearer interceptor, single-flight refresh authenticator), auth (Keystore
   AES-GCM token store in DataStore), manual DI (A-06, A-10)
-- [!] MVP screens: server address (checks `GET /meta`), login/registration, dormitory list/search/join, today and
+- [x] MVP screens: server address (checks `GET /meta`), login/registration, dormitory list/search/join, today and
   week menus with one-tap rating and undo, meal detail (statistics, recommendation, delete rating, allergen
   disclaimer), settings/About (AGPL notice, source links of app and server, operator links), logout
-- [!] Localization (Hungarian `values-hu`, English `values`), exact rating labels, dark theme (A-11)
-- [!] Unit tests: server URL rules, error envelope parsing, single-flight refresh and logout on refusal, session
+- [x] Localization (Hungarian `values-hu`, English `values`), exact rating labels, dark theme (A-11)
+- [x] Unit tests: server URL rules, error envelope parsing, single-flight refresh and logout on refusal, session
   races (logout/login during a refresh, session for another server), failed-refresh back-off, external link
   rules, number formatting and error mapping; MockWebServer test of the real OkHttp stack (6 parallel 401s → one
   refresh; refused refresh logs out; 5xx keeps the session)
@@ -54,8 +55,8 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
       meal details, ratings, comments, photo upload, profiles, notifications, settings, About / Legal
 - [ ] Localization (Hungarian default, English), exact rating labels, dark theme
 - [ ] Tests (unit, ViewModel, UI)
-- [ ] Build verification in CI (run URL)
-- [ ] Security gate: CI green + `security-reviewer` subagent, no open high/critical findings
+- [x] Build verification in CI: https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032
+- [x] Security gate: CI green + `security-reviewer` subagent; the high finding and all medium/low findings fixed (A-13)
 - [ ] Legal: THIRD_PARTY_LICENSES for Gradle dependencies, About screen audit
 
 ## Open items for the maintainer
@@ -70,3 +71,5 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 | 2026-11-26 | Android build | NOT VERIFIED: no Gradle project yet (phase 5); local environment has no Android SDK. |
 | 2026-11-28 | First CI run (initial push to `main`): https://github.com/madarlevi/kolikaja-android/actions/runs/46130330759 | Contract job PASS: downloaded `openapi-v0.1.0.yaml` from the madarlevi/kolikaja release, checksum matches, the client regenerated on Linux is identical to the committed `api-client/` (generated on Windows), so generation is deterministic across platforms; actionlint PASS; Android build job skipped (no Gradle project yet). gitleaks could not run: on the first push to an empty repository gitleaks-action scans `<first commit>^..<head>` and the root commit has no parent (git error; "no leaks found in partial scan"). |
 | 2026-11-28 | Full CI run (`workflow_dispatch`, whole history): https://github.com/madarlevi/kolikaja-android/actions/runs/46130434700 | PASS: gitleaks over the whole history, contract and client check, actionlint; Android build job skipped (no Gradle project yet). Later pushes have a valid range, so the first-push problem does not recur. |
+| 2026-11-28 | Android MVP, PR #2, CI runs 46150914500, 46151304259, 46152008865, 46152429433 | FAIL while bringing the build up: ktlint import layout and argument wrapping, detekt file names, generated client (duplicate imports, serialization plugin crash on `Map<String, Any>`; A-12), test call sites. Fixed one by one. |
+| 2026-11-28 | Android MVP, PR #2, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032 | PASS: contract check, gitleaks, actionlint, ktlint, detekt, unit tests, `assembleDebug`, `assembleRelease` (R8); `kolikaja-debug-apk` artifact uploaded. Not run on a device or emulator by the agent (no Android SDK locally). |
