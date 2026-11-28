@@ -47,7 +47,7 @@ class SessionManagerTest {
     @Test
     fun rejectedRefreshEndsTheSession() = runTest {
         val storage = MemoryStorage(StoredState("https://k.example", session, DormitoryRef("d", "Dorm")))
-        val manager = SessionManager(storage) { _, _ -> RefreshOutcome.Rejected }
+        val manager = SessionManager(storage, TokenRefresher { _, _ -> RefreshOutcome.Rejected })
         manager.load()
         assertNull(manager.refreshAfterUnauthorized("access-1"))
         assertNull(manager.state.value.session)
@@ -59,7 +59,7 @@ class SessionManagerTest {
     @Test
     fun networkFailureKeepsTheSession() = runTest {
         val storage = MemoryStorage(StoredState("https://k.example", session, null))
-        val manager = SessionManager(storage) { _, _ -> RefreshOutcome.Failed }
+        val manager = SessionManager(storage, TokenRefresher { _, _ -> RefreshOutcome.Failed })
         manager.load()
         assertNull(manager.refreshAfterUnauthorized("access-1"))
         assertEquals(session, manager.state.value.session)
@@ -69,10 +69,11 @@ class SessionManagerTest {
     fun staleTokenReusesTheNewOneWithoutRefreshing() = runTest {
         val calls = AtomicInteger()
         val storage = MemoryStorage(StoredState("https://k.example", session, null))
-        val manager = SessionManager(storage) { _, _ ->
+        val refresher = TokenRefresher { _, _ ->
             calls.incrementAndGet()
             RefreshOutcome.Failed
         }
+        val manager = SessionManager(storage, refresher)
         manager.load()
         assertEquals("access-1", manager.refreshAfterUnauthorized("access-0"))
         assertEquals(0, calls.get())
@@ -87,7 +88,7 @@ class SessionManagerTest {
     @Test
     fun sessionForAnotherServerIsDiscarded() = runTest {
         val storage = MemoryStorage(StoredState("https://b.example", null, null))
-        val manager = SessionManager(storage) { _, _ -> RefreshOutcome.Failed }
+        val manager = SessionManager(storage, TokenRefresher { _, _ -> RefreshOutcome.Failed })
         manager.load()
         assertFalse(manager.startSession(session, "https://a.example"))
         assertNull(manager.state.value.session)
@@ -99,10 +100,11 @@ class SessionManagerTest {
     fun lateRefreshDoesNotRestoreALoggedOutSession() = runTest {
         val gate = CompletableDeferred<Unit>()
         val storage = MemoryStorage(StoredState("https://k.example", session, null))
-        val manager = SessionManager(storage) { _, _ ->
+        val refresher = TokenRefresher { _, _ ->
             gate.await()
             RefreshOutcome.Success(session.copy(accessToken = "access-2", refreshToken = "refresh-2"))
         }
+        val manager = SessionManager(storage, refresher)
         manager.load()
         val pending = async { manager.refreshAfterUnauthorized("access-1") }
         testScheduler.runCurrent()
@@ -117,10 +119,11 @@ class SessionManagerTest {
     fun lateRejectionDoesNotEndANewerSession() = runTest {
         val gate = CompletableDeferred<Unit>()
         val storage = MemoryStorage(StoredState("https://k.example", session, null))
-        val manager = SessionManager(storage) { _, _ ->
+        val refresher = TokenRefresher { _, _ ->
             gate.await()
             RefreshOutcome.Rejected
         }
+        val manager = SessionManager(storage, refresher)
         manager.load()
         val pending = async { manager.refreshAfterUnauthorized("access-1") }
         testScheduler.runCurrent()
@@ -136,10 +139,11 @@ class SessionManagerTest {
         val calls = AtomicInteger()
         var now = 0L
         val storage = MemoryStorage(StoredState("https://k.example", session, null))
-        val manager = SessionManager(storage, { _, _ ->
+        val refresher = TokenRefresher { _, _ ->
             calls.incrementAndGet()
             RefreshOutcome.Failed
-        }, { now })
+        }
+        val manager = SessionManager(storage, refresher) { now }
         manager.load()
         assertNull(manager.refreshAfterUnauthorized("access-1"))
         assertNull(manager.refreshAfterUnauthorized("access-1"))

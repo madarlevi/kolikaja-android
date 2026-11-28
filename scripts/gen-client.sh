@@ -61,6 +61,8 @@ cp "$tmp/.openapi-generator/VERSION" api-client/.openapi-generator/VERSION
 #    kotlinx.serialization compiler plugin cannot handle (it crashes); they are typed as
 #    kotlinx.serialization.json.JsonObject instead.
 find api-client/src/main/kotlin -name '*.kt' -print0 | sort -z | while IFS= read -r -d '' f; do
-  awk '!/^import / || !seen[$0]++' "$f"     | sed 's/kotlin\.collections\.Map<kotlin\.String, kotlin\.Any>/kotlinx.serialization.json.JsonObject/g'     > "$f.post" && mv "$f.post" "$f"
+  awk '!/^import / || !seen[$0]++' "$f" \
+    | sed 's/kotlin\.collections\.Map<kotlin\.String, kotlin\.Any>/kotlinx.serialization.json.JsonObject/g' \
+    > "$f.post" && mv "$f.post" "$f"
 done
 echo "regenerated api-client from ${asset} (sha256 ${actual}), generator $(cat api-client/.openapi-generator/VERSION)"
