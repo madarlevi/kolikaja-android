@@ -5,9 +5,11 @@ package io.github.madarlevi.kolikaja.core.auth
 
 import android.content.Context
 import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
@@ -40,7 +42,11 @@ interface SessionStorage {
     suspend fun save(state: StoredState)
 }
 
-private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(name = "session")
+// A corrupt file is replaced by an empty one (the user logs in again) instead of crashing.
+private val Context.sessionDataStore: DataStore<Preferences> by preferencesDataStore(
+    name = "session",
+    corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() }
+)
 
 /**
  * DataStore-backed storage. The server address, user ID, display name and selected dormitory

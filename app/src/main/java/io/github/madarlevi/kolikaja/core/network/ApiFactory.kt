@@ -19,6 +19,7 @@ import io.github.madarlevi.kolikaja.core.auth.TokenRefresher
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Dispatcher
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -47,6 +48,10 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
             .connectTimeout(CONNECT_SECONDS, TimeUnit.SECONDS)
             .readTimeout(READ_SECONDS, TimeUnit.SECONDS)
             .callTimeout(CALL_SECONDS, TimeUnit.SECONDS)
+            // The API never redirects; following a 307/308 would resend passwords or refresh
+            // tokens to another location.
+            .followRedirects(false)
+            .followSslRedirects(false)
             .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("User-Agent", userAgent).build()) }
             .build()
     }
@@ -105,11 +110,14 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
     }
 }
 
+/** Adds the access token, but only to requests for the saved server's host. */
 private class BearerInterceptor(private val sessionManager: SessionManager) : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
-        val token = sessionManager.accessToken
         val request = chain.request()
-        if (token == null || request.header("Authorization") != null) {
+        val state = sessionManager.state.value
+        val token = state.session?.accessToken
+        val serverHost = state.serverUrl?.toHttpUrlOrNull()?.host
+        if (token == null || request.header("Authorization") != null || request.url.host != serverHost) {
             return chain.proceed(request)
         }
         return chain.proceed(request.newBuilder().header("Authorization", "Bearer $token").build())
@@ -122,7 +130,8 @@ private class RefreshAuthenticator(private val sessionManager: SessionManager) :
         val header = response.request.header("Authorization") ?: return null
         if (response.priorResponse != null) return null
         val failed = header.removePrefix("Bearer ").trim()
-        val fresh = runBlocking { sessionManager.refreshAfterUnauthorized(failed) } ?: return null
+        // A storage or crypto failure must not crash the OkHttp thread; the request just fails.
+        val fresh = runCatching { runBlocking { sessionManager.refreshAfterUnauthorized(failed) } }.getOrNull() ?: return null
         return response.request.newBuilder().header("Authorization", "Bearer $fresh").build()
     }
 }

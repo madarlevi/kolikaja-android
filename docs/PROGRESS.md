@@ -29,8 +29,27 @@ Branch `feat/android-mvp`. Nothing below is verified until the CI run URL is rec
   week menus with one-tap rating and undo, meal detail (statistics, recommendation, delete rating, allergen
   disclaimer), settings/About (AGPL notice, source links of app and server, operator links), logout
 - [!] Localization (Hungarian `values-hu`, English `values`), exact rating labels, dark theme (A-11)
-- [!] Unit tests: server URL rules, error envelope parsing, single-flight refresh and logout on refusal, number
-  formatting and error mapping
+- [!] Unit tests: server URL rules, error envelope parsing, single-flight refresh and logout on refusal, session
+  races (logout/login during a refresh, session for another server), failed-refresh back-off, external link
+  rules, number formatting and error mapping; MockWebServer test of the real OkHttp stack (6 parallel 401s → one
+  refresh; refused refresh logs out; 5xx keeps the session)
+
+### Security review (2026-11-28, Android MVP)
+`security-reviewer` subagent on commit c80bb7d: 1 high, 2 medium, 5 low, 7 info. All fixed in this branch
+except the items recorded in A-13; not re-reviewed by the subagent, the CI run is the verification.
+
+| Sev | Finding | Resolution |
+|-----|---------|------------|
+| high | H-1 login could go to the previous server after "Change server"; tokens of server A could be stored for server B; login form kept the previous user's input | The login screen is created per server and reads it at submit time; `startSession` stores tokens only for the server the login went to; screens reset after success; ViewModels outside the navigation graph are keyed by server and user |
+| medium | M-1 shared OkHttp dispatcher could deadlock the refresh | Unauthenticated calls (refresh, login, meta, logout) use their own dispatcher; MockWebServer test with 6 parallel 401s |
+| medium | M-2 a late refresh result could restore a logged-out session or overwrite a newer one | Results applied only if server and refresh token are unchanged; tests for logout and new login during a refresh |
+| low | L-1 logout could be cancelled by leaving the screen | Local session cleared first; server revocation in the application scope |
+| low | L-2 server-provided links opened any scheme | Only https (http in debug) with a host; failures ignored; test |
+| low | L-3 previous user's dormitory list after a user change | ViewModels keyed by server and user |
+| low | L-4 storage failure during refresh could crash the OkHttp thread or lose a token | Disk written before memory; authenticator catches failures |
+| low | L-5 redirects could resend passwords or refresh tokens | `followRedirects(false)`, `followSslRedirects(false)` |
+| info | I-1 rating outside 1–5 crashed; I-2 corrupt DataStore crashed; I-3 immediate retry with a failed refresh token; I-4 broad R8 keep; I-6 `toString` of the login state; I-7 bearer token to foreign hosts | Fixed (clamp, `ReplaceFileCorruptionHandler`, 10 s back-off, narrowed keep rules, `toString` override, host check) |
+| info | I-5 release build not built in CI; no wrapper/verification metadata | `assembleRelease` (unsigned) added to CI; wrapper and verification metadata recorded in A-09/A-13 |
 - [ ] Features from madarlevi/kolikaja SPEC §8: authentication, dormitory selection, today's menu, weekly menu,
       meal details, ratings, comments, photo upload, profiles, notifications, settings, About / Legal
 - [ ] Localization (Hungarian default, English), exact rating labels, dark theme

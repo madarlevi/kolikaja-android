@@ -134,8 +134,9 @@ class DormitoriesViewModel(private val container: AppContainer) : ViewModel() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DormitoriesScreen(onBack: (() -> Unit)? = null) {
-    val vm = appViewModel { DormitoriesViewModel(it) }
+fun DormitoriesScreen(scopeKey: String, onBack: (() -> Unit)? = null) {
+    // One instance per server and user, so nobody sees the previous user's list.
+    val vm = appViewModel(key = "dormitories-$scopeKey") { DormitoriesViewModel(it) }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current

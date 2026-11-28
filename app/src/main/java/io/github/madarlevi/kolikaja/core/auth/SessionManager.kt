@@ -6,7 +6,6 @@ package io.github.madarlevi.kolikaja.core.auth
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -35,15 +34,28 @@ fun interface TokenRefresher {
 }
 
 /**
- * Owns the session. Refreshes run one at a time: concurrent requests that fail with 401 wait
- * for the running refresh and reuse its result, so a rotated refresh token is never sent twice
- * (a second use would revoke the whole session on the server).
+ * Owns the session.
+ * - Refreshes run one at a time: concurrent requests that fail with 401 wait for the running
+ *   refresh and reuse its result, so a rotated refresh token is never sent twice (a second use
+ *   revokes the whole session on the server).
+ * - A refresh result is applied only when server and session did not change while it ran
+ *   (logout, server change or another login win).
+ * - A session is stored only for the server the login went to.
+ * - State is written to disk before it is published, so memory never holds a token that a
+ *   restart would lose.
  */
-class SessionManager(private val storage: SessionStorage, private val refresher: TokenRefresher) {
+class SessionManager(
+    private val storage: SessionStorage,
+    private val refresher: TokenRefresher,
+    private val nanoTime: () -> Long = System::nanoTime
+) {
     private val mutableState = MutableStateFlow(AppState())
     val state: StateFlow<AppState> = mutableState.asStateFlow()
     private val refreshMutex = Mutex()
     private val writeMutex = Mutex()
+
+    /** Refresh token whose last refresh failed, and when; guarded by [refreshMutex]. */
+    private var lastFailure: Pair<String, Long>? = null
 
     suspend fun load() {
         val stored = storage.load()
@@ -52,17 +64,30 @@ class SessionManager(private val storage: SessionStorage, private val refresher:
 
     val accessToken: String? get() = state.value.session?.accessToken
 
-    suspend fun setServer(url: String) = persist { AppState(true, url, null, null) }
+    suspend fun setServer(url: String) {
+        persistIf({ true }) { AppState(true, url, null, null) }
+    }
 
-    suspend fun startSession(session: Session) = persist { it.copy(session = session, dormitory = null) }
+    /**
+     * Stores a session obtained from [fromServer]. Returns false (and stores nothing) when the
+     * saved server is no longer the one the login went to.
+     */
+    suspend fun startSession(session: Session, fromServer: String): Boolean =
+        persistIf({ it.serverUrl == fromServer }) { it.copy(session = session, dormitory = null) }
 
-    suspend fun selectDormitory(dormitory: DormitoryRef?) = persist { it.copy(dormitory = dormitory) }
+    suspend fun selectDormitory(dormitory: DormitoryRef?) {
+        persistIf({ it.session != null }) { it.copy(dormitory = dormitory) }
+    }
 
-    /** Forgets the session locally (the caller revokes it on the server first when possible). */
-    suspend fun endSession() = persist { it.copy(session = null, dormitory = null) }
+    /** Forgets the session locally (the caller revokes it on the server when possible). */
+    suspend fun endSession() {
+        persistIf({ true }) { it.copy(session = null, dormitory = null) }
+    }
 
     /** Forgets the server and everything that belongs to it. */
-    suspend fun forgetServer() = persist { AppState(true, null, null, null) }
+    suspend fun forgetServer() {
+        persistIf({ true }) { AppState(true, null, null, null) }
+    }
 
     /**
      * Called when a request with [failedAccessToken] was answered with 401. Returns the access
@@ -75,24 +100,40 @@ class SessionManager(private val storage: SessionStorage, private val refresher:
         if (session.accessToken != failedAccessToken) {
             return session.accessToken
         }
+        val failure = lastFailure
+        if (failure != null && failure.first == session.refreshToken && nanoTime() - failure.second < RETRY_AFTER_NANOS) {
+            // The same refresh just failed; retrying at once could reuse a token the server
+            // already rotated (lost response), which would revoke the session.
+            return null
+        }
+        val unchanged: (AppState) -> Boolean = { it.serverUrl == server && it.session?.refreshToken == session.refreshToken }
         when (val outcome = refresher.refresh(server, session.refreshToken)) {
             is RefreshOutcome.Success -> {
-                persist { it.copy(session = outcome.session) }
-                outcome.session.accessToken
+                lastFailure = null
+                if (persistIf(unchanged) { it.copy(session = outcome.session) }) outcome.session.accessToken else null
             }
             RefreshOutcome.Rejected -> {
-                endSession()
+                persistIf(unchanged) { it.copy(session = null, dormitory = null) }
                 null
             }
-            RefreshOutcome.Failed -> null
+            RefreshOutcome.Failed -> {
+                lastFailure = session.refreshToken to nanoTime()
+                null
+            }
         }
     }
 
-    private suspend fun persist(change: (AppState) -> AppState) {
+    private suspend fun persistIf(condition: (AppState) -> Boolean, change: (AppState) -> AppState): Boolean =
         writeMutex.withLock {
-            mutableState.update { change(it).copy(loaded = true) }
-            val next = mutableState.value
+            val current = mutableState.value
+            if (!condition(current)) return@withLock false
+            val next = change(current).copy(loaded = true)
             storage.save(StoredState(next.serverUrl, next.session, next.dormitory))
+            mutableState.value = next
+            true
         }
+
+    private companion object {
+        const val RETRY_AFTER_NANOS = 10_000_000_000L
     }
 }

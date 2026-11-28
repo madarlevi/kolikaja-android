@@ -9,7 +9,8 @@
 #   KOLIKAJA_SPEC=<file> scripts/gen-client.sh   use a local copy (still checksum-verified)
 #
 # Only api-client/src/main/kotlin and api-client/.openapi-generator/VERSION are generated
-# and committed; the Gradle build of the module is written by hand (phase 5).
+# and committed (after the import de-duplication below); the Gradle build of the module is
+# written by hand.
 # Never edit generated files; change the contract in madarlevi/kolikaja, release it, bump
 # api-version.txt and api-contract.sha256, and run this script.
 set -euo pipefail
@@ -52,4 +53,11 @@ rm -rf api-client/src/main/kotlin api-client/.openapi-generator
 mkdir -p api-client/src/main api-client/.openapi-generator
 cp -R "$tmp/src/main/kotlin" api-client/src/main/
 cp "$tmp/.openapi-generator/VERSION" api-client/.openapi-generator/VERSION
+
+# Post-processing (docs/DECISIONS.md A-12): the generator repeats identical import lines (one per
+# security scheme in ApiClient.kt); Kotlin 2.4 rejects them as conflicting imports. Drop exact
+# duplicates of import lines, keep everything else byte for byte.
+find api-client/src/main/kotlin -name '*.kt' -print0 | sort -z | while IFS= read -r -d '' f; do
+  awk '!/^import / || !seen[$0]++' "$f" > "$f.dedup" && mv "$f.dedup" "$f"
+done
 echo "regenerated api-client from ${asset} (sha256 ${actual}), generator $(cat api-client/.openapi-generator/VERSION)"

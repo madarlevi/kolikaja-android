@@ -8,13 +8,8 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
-
-/** Extra tokens of madarlevi/kolikaja docs/DESIGN.md §5.1 that Material 3 has no slot for. */
-@Immutable
-data class KoliKajaColors(val textMuted: Color, val ratings: List<Color>)
 
 private val darkTokens = KoliKajaColors(
     textMuted = Color(0xFFA3ACBA),

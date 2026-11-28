@@ -63,6 +63,7 @@ class ServerViewModel(private val container: AppContainer) : ViewModel() {
             when (val result = apiCall { container.apiFactory.meta(url).getInstanceMeta() }) {
                 is ApiResult.Ok -> if (result.value.apiVersion == InstanceMeta.ApiVersion.V1) {
                     container.sessionManager.setServer(url)
+                    mutableState.update { it.copy(busy = false) }
                 } else {
                     mutableState.update { it.copy(busy = false, errorRes = R.string.server_error_not_kolikaja) }
                 }

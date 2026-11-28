@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.concurrent.atomic.AtomicInteger
 
@@ -81,5 +82,70 @@ class SessionManagerTest {
     fun sessionToStringHidesTokens() {
         val text = session.toString()
         assertFalse(text.contains("access-1") || text.contains("refresh-1"))
+    }
+
+    @Test
+    fun sessionForAnotherServerIsDiscarded() = runTest {
+        val storage = MemoryStorage(StoredState("https://b.example", null, null))
+        val manager = SessionManager(storage) { _, _ -> RefreshOutcome.Failed }
+        manager.load()
+        assertFalse(manager.startSession(session, "https://a.example"))
+        assertNull(manager.state.value.session)
+        assertTrue(manager.startSession(session, "https://b.example"))
+        assertEquals(session, storage.stored.session)
+    }
+
+    @Test
+    fun lateRefreshDoesNotRestoreALoggedOutSession() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val storage = MemoryStorage(StoredState("https://k.example", session, null))
+        val manager = SessionManager(storage) { _, _ ->
+            gate.await()
+            RefreshOutcome.Success(session.copy(accessToken = "access-2", refreshToken = "refresh-2"))
+        }
+        manager.load()
+        val pending = async { manager.refreshAfterUnauthorized("access-1") }
+        testScheduler.runCurrent()
+        manager.endSession()
+        gate.complete(Unit)
+        assertNull(pending.await())
+        assertNull(manager.state.value.session)
+        assertNull(storage.stored.session)
+    }
+
+    @Test
+    fun lateRejectionDoesNotEndANewerSession() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        val storage = MemoryStorage(StoredState("https://k.example", session, null))
+        val manager = SessionManager(storage) { _, _ ->
+            gate.await()
+            RefreshOutcome.Rejected
+        }
+        manager.load()
+        val pending = async { manager.refreshAfterUnauthorized("access-1") }
+        testScheduler.runCurrent()
+        val newer = session.copy(accessToken = "access-b", refreshToken = "refresh-b", userId = "user-b")
+        assertTrue(manager.startSession(newer, "https://k.example"))
+        gate.complete(Unit)
+        assertNull(pending.await())
+        assertEquals(newer, manager.state.value.session)
+    }
+
+    @Test
+    fun failedRefreshIsNotRetriedAtOnce() = runTest {
+        val calls = AtomicInteger()
+        var now = 0L
+        val storage = MemoryStorage(StoredState("https://k.example", session, null))
+        val manager = SessionManager(storage, { _, _ ->
+            calls.incrementAndGet()
+            RefreshOutcome.Failed
+        }, { now })
+        manager.load()
+        assertNull(manager.refreshAfterUnauthorized("access-1"))
+        assertNull(manager.refreshAfterUnauthorized("access-1"))
+        assertEquals(1, calls.get())
+        now += 11_000_000_000L
+        assertNull(manager.refreshAfterUnauthorized("access-1"))
+        assertEquals(2, calls.get())
     }
 }

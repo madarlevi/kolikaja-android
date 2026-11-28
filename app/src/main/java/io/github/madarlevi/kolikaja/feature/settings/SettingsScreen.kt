@@ -35,7 +35,9 @@ import io.github.madarlevi.kolikaja.core.AppContainer
 import io.github.madarlevi.kolikaja.core.network.ApiResult
 import io.github.madarlevi.kolikaja.core.network.apiCall
 import io.github.madarlevi.kolikaja.core.network.apiCallNoContent
+import io.github.madarlevi.kolikaja.core.ui.appContainer
 import io.github.madarlevi.kolikaja.core.ui.appViewModel
+import io.github.madarlevi.kolikaja.core.ui.openExternalLink
 import io.github.madarlevi.kolikaja.core.ui.theme.LocalKoliKajaColors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -61,16 +63,19 @@ class SettingsViewModel(private val container: AppContainer) : ViewModel() {
         viewModelScope.launch { container.sessionManager.selectDormitory(null) }
     }
 
-    /** Revokes the session on the server (best effort), then forgets it locally. */
+    /**
+     * Forgets the session locally at once, then revokes it on the server (best effort). Both run
+     * in the application scope, so leaving the screen cannot cancel them.
+     */
     fun logout(forgetServer: Boolean) {
-        viewModelScope.launch {
-            val state = container.sessionManager.state.value
-            val server = state.serverUrl
-            val token = state.session?.accessToken
+        val state = container.sessionManager.state.value
+        val server = state.serverUrl
+        val token = state.session?.accessToken
+        container.appScope.launch {
+            if (forgetServer) container.sessionManager.forgetServer() else container.sessionManager.endSession()
             if (server != null && token != null) {
                 apiCallNoContent { container.apiFactory.logoutApi(server, token).logout() }
             }
-            if (forgetServer) container.sessionManager.forgetServer() else container.sessionManager.endSession()
         }
     }
 }
@@ -82,6 +87,8 @@ fun SettingsScreen(onBack: () -> Unit) {
     val meta by vm.meta.collectAsStateWithLifecycle()
     val app by vm.appState.collectAsStateWithLifecycle()
     val uri = LocalUriHandler.current
+    val allowHttp = appContainer().allowHttp
+    val open: (String) -> Unit = { openExternalLink(uri, it, allowHttp) }
     val muted = LocalKoliKajaColors.current.textMuted
     Scaffold(
         topBar = {
@@ -115,15 +122,15 @@ fun SettingsScreen(onBack: () -> Unit) {
             Text(stringResource(R.string.about_version, BuildConfig.VERSION_NAME))
             Text(stringResource(R.string.about_copyright))
             Text(stringResource(R.string.about_license), color = muted)
-            TextButton(onClick = { uri.openUri(APP_SOURCE_URL) }) { Text(stringResource(R.string.about_source_app)) }
+            TextButton(onClick = { open(APP_SOURCE_URL) }) { Text(stringResource(R.string.about_source_app)) }
             meta?.let { m ->
                 val source = m.sourceCodeUrl.toString()
-                TextButton(onClick = { uri.openUri(source) }) { Text(stringResource(R.string.about_source_server, m.serverVersion)) }
+                TextButton(onClick = { open(source) }) { Text(stringResource(R.string.about_source_server, m.serverVersion)) }
                 m.legal.privacyPolicyUrl?.let { url ->
-                    TextButton(onClick = { uri.openUri(url.toString()) }) { Text(stringResource(R.string.about_privacy)) }
+                    TextButton(onClick = { open(url.toString()) }) { Text(stringResource(R.string.about_privacy)) }
                 }
                 m.legal.termsUrl?.let { url ->
-                    TextButton(onClick = { uri.openUri(url.toString()) }) { Text(stringResource(R.string.about_terms)) }
+                    TextButton(onClick = { open(url.toString()) }) { Text(stringResource(R.string.about_terms)) }
                 }
                 m.legal.operatorContact?.let { Text(stringResource(R.string.about_operator, it), color = muted) }
             }

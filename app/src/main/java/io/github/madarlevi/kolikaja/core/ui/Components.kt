@@ -36,15 +36,6 @@ import io.github.madarlevi.kolikaja.R
 import io.github.madarlevi.kolikaja.core.network.ApiError
 import io.github.madarlevi.kolikaja.core.ui.theme.LocalKoliKajaColors
 
-/** Value that is loading, loaded or failed. */
-sealed interface Loadable<out T> {
-    data object Loading : Loadable<Nothing>
-
-    data class Ready<T>(val value: T) : Loadable<T>
-
-    data class Failed(val error: ApiError) : Loadable<Nothing>
-}
-
 @Composable
 fun LoadingState(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -104,13 +95,15 @@ fun RatingControl(
     showLabel: Boolean = true
 ) {
     val colors = LocalKoliKajaColors.current.ratings
+    // Ignore values outside the scale instead of crashing on a misbehaving server.
+    val current = selected?.takeIf { it in 1..5 }
     Column(modifier) {
         Row(
             Modifier.fillMaxWidth().selectableGroup(),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             for (value in 1..5) {
-                val isSelected = selected == value
+                val isSelected = current == value
                 val color = colors[value - 1]
                 val description = stringResource(R.string.rating_segment_description, value, stringResource(ratingLabels[value - 1]))
                 Box(
@@ -138,11 +131,11 @@ fun RatingControl(
                 }
             }
         }
-        if (showLabel && selected != null) {
+        if (showLabel && current != null) {
             Text(
-                stringResource(ratingLabels[selected - 1]),
+                stringResource(ratingLabels[current - 1]),
                 modifier = Modifier.padding(top = 6.dp),
-                color = colors[selected - 1],
+                color = colors[current - 1],
                 style = MaterialTheme.typography.bodyMedium
             )
         }

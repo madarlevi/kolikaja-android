@@ -11,6 +11,9 @@ import io.github.madarlevi.kolikaja.core.auth.SessionManager
 import io.github.madarlevi.kolikaja.core.network.ApiFactory
 import io.github.madarlevi.kolikaja.core.network.ApiServices
 import io.github.madarlevi.kolikaja.core.network.ApiTokenRefresher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 /**
  * Manual dependency container (docs/DECISIONS.md A-06): a handful of singletons, created
@@ -25,6 +28,9 @@ class AppContainer(application: Application) {
     val apiFactory: ApiFactory by lazy {
         ApiFactory(sessionManager, "KoliKaja-Android/${BuildConfig.VERSION_NAME}")
     }
+
+    /** Work that must finish even when the screen that started it goes away (logout). */
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Services of the saved server; only valid once a server is set. */
     fun api(): ApiServices = apiFactory.services(checkNotNull(sessionManager.state.value.serverUrl))

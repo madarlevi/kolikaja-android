@@ -55,12 +55,15 @@ fun KoliKajaApp() {
     val state by sessionManager.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { if (!sessionManager.state.value.loaded) sessionManager.load() }
     val dormitory = state.dormitory
+    val serverUrl = state.serverUrl
+    // Screens and ViewModels are scoped to the server and user they were created for.
+    val scopeKey = "$serverUrl|${state.session?.userId}"
     when {
         !state.loaded -> LoadingState()
-        state.serverUrl == null -> ServerScreen()
-        state.session == null -> AuthScreen()
-        dormitory == null -> DormitoriesScreen()
-        else -> key(dormitory.id) { MainNavigation(dormitory) }
+        serverUrl == null -> ServerScreen()
+        state.session == null -> AuthScreen(serverUrl)
+        dormitory == null -> DormitoriesScreen(scopeKey)
+        else -> key(scopeKey, dormitory.id) { MainNavigation(dormitory) }
     }
 }
 

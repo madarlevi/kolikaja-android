@@ -1,10 +1,7 @@
 package io.github.madarlevi.kolikaja.api.infrastructure
 
 import io.github.madarlevi.kolikaja.api.auth.ApiKeyAuth
-import io.github.madarlevi.kolikaja.api.auth.ApiKeyAuth
-import io.github.madarlevi.kolikaja.api.auth.ApiKeyAuth
 import io.github.madarlevi.kolikaja.api.auth.HttpBearerAuth
-import io.github.madarlevi.kolikaja.api.auth.ApiKeyAuth
 
 import okhttp3.Call
 import okhttp3.Interceptor

@@ -58,12 +58,14 @@ data class AuthUiState(
     val displayName: String = "",
     val busy: Boolean = false,
     val error: ApiError? = null
-)
+) {
+    override fun toString(): String = "AuthUiState(register=$register, busy=$busy)"
+}
 
-class AuthViewModel(private val container: AppContainer) : ViewModel() {
+/** Login and registration against [serverUrl]; one instance per server (keyed by the caller). */
+class AuthViewModel(private val container: AppContainer, private val serverUrl: String) : ViewModel() {
     private val mutableState = MutableStateFlow(AuthUiState())
     val state: StateFlow<AuthUiState> = mutableState.asStateFlow()
-    val serverUrl: String = container.sessionManager.state.value.serverUrl.orEmpty()
 
     fun setRegister(register: Boolean) = mutableState.update { it.copy(register = register, error = null) }
 
@@ -75,6 +77,8 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
 
     fun submit() {
         val s = state.value
+        // Credentials only ever go to the server that is saved right now.
+        if (container.sessionManager.state.value.serverUrl != serverUrl) return
         mutableState.update { it.copy(busy = true, error = null) }
         viewModelScope.launch {
             val api = container.apiFactory.plainAuth(serverUrl)
@@ -89,15 +93,18 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
             }
             val label = "${Build.MANUFACTURER} ${Build.MODEL}".trim().take(DEVICE_LABEL_MAX)
             when (val result = apiCall { api.loginNative(NativeLoginRequest(s.email.trim(), s.password, label.ifBlank { null })) }) {
-                is ApiResult.Ok -> container.sessionManager.startSession(
-                    Session(
+                is ApiResult.Ok -> {
+                    val session = Session(
                         accessToken = result.value.accessToken,
                         refreshToken = result.value.refreshToken,
                         userId = result.value.user.id.toString(),
                         displayName = result.value.user.displayName,
                         email = result.value.user.email
                     )
-                )
+                    // Stored only if the saved server is still the one the login went to.
+                    container.sessionManager.startSession(session, serverUrl)
+                    mutableState.value = AuthUiState()
+                }
                 is ApiResult.Err -> mutableState.update { it.copy(busy = false, error = result.error) }
             }
         }
@@ -109,8 +116,8 @@ class AuthViewModel(private val container: AppContainer) : ViewModel() {
 }
 
 @Composable
-fun AuthScreen() {
-    val vm = appViewModel { AuthViewModel(it) }
+fun AuthScreen(serverUrl: String) {
+    val vm = appViewModel(key = "auth-$serverUrl") { AuthViewModel(it, serverUrl) }
     val state by vm.state.collectAsStateWithLifecycle()
     val container = appContainer()
     val passwordHint: (@Composable () -> Unit)? = if (state.register) {
@@ -168,7 +175,7 @@ fun AuthScreen() {
                 else -> Text(stringResource(R.string.auth_login_button))
             }
         }
-        Text(stringResource(R.string.auth_server_line, vm.serverUrl), color = LocalKoliKajaColors.current.textMuted)
+        Text(stringResource(R.string.auth_server_line, serverUrl), color = LocalKoliKajaColors.current.textMuted)
         TextButton(onClick = { scope.launch { container.sessionManager.forgetServer() } }) {
             Text(stringResource(R.string.auth_change_server))
         }

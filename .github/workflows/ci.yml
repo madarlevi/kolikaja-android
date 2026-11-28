@@ -128,11 +128,13 @@ jobs:
       - name: Gradle version matches gradle-wrapper.properties
         run: grep -q "gradle-${GRADLE_VERSION}-bin.zip" gradle/wrapper/gradle-wrapper.properties
       # One invocation with --continue reports every failing check at once; the job still fails.
-      - name: ktlint, detekt, unit tests and debug APK
-        run: gradle --no-daemon --continue ktlintCheck detekt testDebugUnitTest assembleDebug
+      # assembleRelease (unsigned) checks the R8 rules and the release network configuration.
+      - name: ktlint, detekt, unit tests, debug APK and release build
+        run: gradle --no-daemon --continue ktlintCheck detekt testDebugUnitTest assembleDebug assembleRelease
       - name: Upload debug APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          # Debug build for testing only: debuggable, allows plain HTTP to test servers.
           name: kolikaja-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
