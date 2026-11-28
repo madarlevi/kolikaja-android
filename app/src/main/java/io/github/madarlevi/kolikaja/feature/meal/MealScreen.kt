@@ -146,11 +146,16 @@ private fun MealContent(meal: MealDetail, vm: MealViewModel, modifier: Modifier)
         meal.category?.let { Text(it.name.uppercase(), color = muted, style = MaterialTheme.typography.labelMedium) }
         Text(meal.name, style = MaterialTheme.typography.headlineSmall)
         meal.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
-        Text(allergenLine(meal.allergens) ?: stringResource(R.string.meal_allergens_none_given), style = MaterialTheme.typography.bodyMedium)
+        val allergens = allergenLine(meal.allergens) ?: stringResource(R.string.meal_allergens_none_given)
+        Text(allergens, style = MaterialTheme.typography.bodyMedium)
         meal.allergenNote?.let { Text(it, color = muted, style = MaterialTheme.typography.bodySmall) }
         Text(stringResource(R.string.meal_allergen_disclaimer), color = muted, style = MaterialTheme.typography.bodySmall)
 
-        Text(stringResource(R.string.rating_control_label), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+        Text(
+            stringResource(R.string.rating_control_label),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(top = 8.dp)
+        )
         RatingControl(selected = meal.myRating, enabled = meal.ratingOpen, onSelect = vm::rate)
         if (!meal.ratingOpen) {
             val notYet = meal.menu.menuDate.isAfter(LocalDate.now())
@@ -183,7 +188,11 @@ private fun MealContent(meal: MealDetail, vm: MealViewModel, modifier: Modifier)
 private fun Statistics(stats: MealStats) {
     val locale = LocalConfiguration.current.locales[0]
     val colors = LocalKoliKajaColors.current
-    Text(stringResource(R.string.meal_distribution), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 8.dp))
+    Text(
+        stringResource(R.string.meal_distribution),
+        style = MaterialTheme.typography.titleMedium,
+        modifier = Modifier.padding(top = 8.dp)
+    )
     Text(statsLine(stats), color = colors.textMuted)
     if (stats.ratingAverage != null) {
         val max = stats.ratingDistribution.maxOrNull()?.coerceAtLeast(1) ?: 1
@@ -191,7 +200,8 @@ private fun Statistics(stats: MealStats) {
             val count = stats.ratingDistribution.getOrElse(value - 1) { 0 }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(value.toString(), modifier = Modifier.width(16.dp))
-                Box(Modifier.weight(1f).height(12.dp).clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                val track = MaterialTheme.colorScheme.surfaceVariant
+                Box(Modifier.weight(1f).height(12.dp).clip(RoundedCornerShape(6.dp)).background(track)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(count.toFloat() / max).background(colors.ratings[value - 1]))
                 }
                 Text(count.toString(), modifier = Modifier.width(32.dp), color = colors.textMuted)

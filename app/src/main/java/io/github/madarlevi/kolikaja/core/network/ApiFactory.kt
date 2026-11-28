@@ -18,6 +18,7 @@ import io.github.madarlevi.kolikaja.core.auth.SessionManager
 import io.github.madarlevi.kolikaja.core.auth.TokenRefresher
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
+import okhttp3.Dispatcher
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -50,6 +51,13 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
             .build()
     }
 
+    /**
+     * Refresh and other unauthenticated calls get their own dispatcher: the authenticated client
+     * blocks its call threads while waiting for a refresh, and with a shared dispatcher (at most
+     * five requests per host) the refresh itself could never start.
+     */
+    private val unauthenticated: OkHttpClient by lazy { base.newBuilder().dispatcher(Dispatcher()).build() }
+
     @Volatile private var cached: Pair<String, ApiServices>? = null
 
     /** Services that send the stored access token and refresh it once on 401. */
@@ -58,7 +66,7 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
         val authed = base.newBuilder()
             .addInterceptor(BearerInterceptor(sessionManager))
             .authenticator(RefreshAuthenticator(sessionManager))
-        val plain = base.newBuilder()
+        val plain = unauthenticated.newBuilder()
         val authedClient = ApiClient(apiBaseUrl(serverUrl), authed)
         val plainClient = ApiClient(apiBaseUrl(serverUrl), plain)
         val services = ApiServices(
@@ -75,14 +83,16 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
     }
 
     /** Auth API without stored credentials (meta, login, register, refresh). */
-    fun plainAuth(serverUrl: String): AuthApi = ApiClient(apiBaseUrl(serverUrl), base.newBuilder()).createService(AuthApi::class.java)
+    fun plainAuth(serverUrl: String): AuthApi =
+        ApiClient(apiBaseUrl(serverUrl), unauthenticated.newBuilder()).createService(AuthApi::class.java)
 
     /** Meta API of a server that is not saved yet. */
-    fun meta(serverUrl: String): MetaApi = ApiClient(apiBaseUrl(serverUrl), base.newBuilder()).createService(MetaApi::class.java)
+    fun meta(serverUrl: String): MetaApi =
+        ApiClient(apiBaseUrl(serverUrl), unauthenticated.newBuilder()).createService(MetaApi::class.java)
 
     /** Auth API that sends [accessToken] (logout accepts an expired token). */
     fun logoutApi(serverUrl: String, accessToken: String): AuthApi {
-        val builder = base.newBuilder().addInterceptor { chain ->
+        val builder = unauthenticated.newBuilder().addInterceptor { chain ->
             chain.proceed(chain.request().newBuilder().header("Authorization", "Bearer $accessToken").build())
         }
         return ApiClient(apiBaseUrl(serverUrl), builder).createService(AuthApi::class.java)

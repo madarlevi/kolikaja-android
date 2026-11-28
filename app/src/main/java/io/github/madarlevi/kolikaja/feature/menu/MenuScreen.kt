@@ -136,10 +136,11 @@ private fun WeekTab(week: Loadable<WeekMenus>, pending: Map<UUID, Int?>, vm: Men
             LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 week.value.days.forEach { day ->
                     item(key = "day-${day.date}") {
+                        val colors = MaterialTheme.colorScheme
                         Text(
                             day.date.format(dayFormat),
                             style = MaterialTheme.typography.titleMedium,
-                            color = if (day.date == todayDate) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground,
+                            color = if (day.date == todayDate) colors.primary else colors.onBackground,
                             modifier = Modifier.padding(top = 12.dp)
                         )
                     }

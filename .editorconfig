@@ -19,6 +19,8 @@ trim_trailing_whitespace = false
 [*.{kt,kts}]
 # ktlint (docs/DECISIONS.md A-08): Android Studio code style; Composable functions are PascalCase.
 ktlint_code_style = android_studio
+# java, javax and kotlin imports after the others (IntelliJ layout); aliases last.
+ij_kotlin_imports_layout = *,java.**,javax.**,kotlin.**,^
 max_line_length = 140
 ktlint_function_naming_ignore_when_annotated_with = Composable
 ktlint_standard_trailing-comma-on-call-site = disabled

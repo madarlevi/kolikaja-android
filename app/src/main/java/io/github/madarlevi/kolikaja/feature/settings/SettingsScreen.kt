@@ -119,8 +119,12 @@ fun SettingsScreen(onBack: () -> Unit) {
             meta?.let { m ->
                 val source = m.sourceCodeUrl.toString()
                 TextButton(onClick = { uri.openUri(source) }) { Text(stringResource(R.string.about_source_server, m.serverVersion)) }
-                m.legal.privacyPolicyUrl?.let { url -> TextButton(onClick = { uri.openUri(url.toString()) }) { Text(stringResource(R.string.about_privacy)) } }
-                m.legal.termsUrl?.let { url -> TextButton(onClick = { uri.openUri(url.toString()) }) { Text(stringResource(R.string.about_terms)) } }
+                m.legal.privacyPolicyUrl?.let { url ->
+                    TextButton(onClick = { uri.openUri(url.toString()) }) { Text(stringResource(R.string.about_privacy)) }
+                }
+                m.legal.termsUrl?.let { url ->
+                    TextButton(onClick = { uri.openUri(url.toString()) }) { Text(stringResource(R.string.about_terms)) }
+                }
                 m.legal.operatorContact?.let { Text(stringResource(R.string.about_operator, it), color = muted) }
             }
             Text(stringResource(R.string.about_trademark), color = muted, style = MaterialTheme.typography.bodySmall)

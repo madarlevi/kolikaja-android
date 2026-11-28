@@ -9,15 +9,30 @@ import org.junit.Test
 class ServerUrlTest {
     @Test
     fun normalizesValidAddresses() {
-        assertEquals(ServerUrlCheck.Valid("https://kolikaja.example.org"), checkServerUrl("  https://kolikaja.example.org/ ", false))
-        assertEquals(ServerUrlCheck.Valid("https://host.example:8443/kolikaja"), checkServerUrl("https://host.example:8443/kolikaja/", false))
+        assertEquals(
+            ServerUrlCheck.Valid("https://kolikaja.example.org"),
+            checkServerUrl("  https://kolikaja.example.org/ ", false)
+        )
+        assertEquals(
+            ServerUrlCheck.Valid("https://host.example:8443/kolikaja"),
+            checkServerUrl("https://host.example:8443/kolikaja/", false)
+        )
         assertEquals(ServerUrlCheck.Valid("http://10.0.2.2:8080"), checkServerUrl("http://10.0.2.2:8080", true))
         assertEquals("https://kolikaja.example.org/api/v1/", apiBaseUrl("https://kolikaja.example.org"))
     }
 
     @Test
     fun rejectsInvalidAddresses() {
-        for (bad in listOf("", "kolikaja.example.org", "ftp://example.org", "https://", "https://user:pw@example.org", "https://example.org/?q=1", "https://exa mple.org")) {
+        val invalid = listOf(
+            "",
+            "kolikaja.example.org",
+            "ftp://example.org",
+            "https://",
+            "https://user:pw@example.org",
+            "https://example.org/?q=1",
+            "https://exa mple.org"
+        )
+        for (bad in invalid) {
             assertEquals(bad, ServerUrlCheck.Invalid, checkServerUrl(bad, true))
         }
     }

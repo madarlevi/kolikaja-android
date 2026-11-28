@@ -169,15 +169,17 @@ fun DormitoriesScreen(onBack: (() -> Unit)? = null) {
                     DormitoryCard(m.dormitory, onClick = { vm.select(m.dormitory.id.toString(), m.dormitory.name) })
                 }
                 item {
-                    SectionTitle(stringResource(R.string.dormitories_search_label))
-                    OutlinedTextField(
-                        value = state.query,
-                        onValueChange = vm::onQuery,
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        keyboardActions = KeyboardActions(onSearch = { vm.search() }),
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                    Column {
+                        SectionTitle(stringResource(R.string.dormitories_search_label))
+                        OutlinedTextField(
+                            value = state.query,
+                            onValueChange = vm::onQuery,
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            keyboardActions = KeyboardActions(onSearch = { vm.search() }),
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
                 }
                 when (val results = state.results) {
                     Loadable.Loading -> item { LoadingState(Modifier.padding(24.dp)) }
