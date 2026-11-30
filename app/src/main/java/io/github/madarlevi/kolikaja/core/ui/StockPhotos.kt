@@ -10,6 +10,8 @@ import java.net.URI
 private const val IMAGE_HOST = "images.unsplash.com"
 private const val LINK_HOST = "unsplash.com"
 private val HEX_COLOR = Regex("^#[0-9A-Fa-f]{6}$")
+private const val OPAQUE = 0xFF000000L
+private const val HEX_RADIX = 16
 
 private fun isHttpsUrlOn(url: String, host: String): Boolean {
     if (!url.startsWith("https://$host/")) return false
@@ -25,7 +27,7 @@ fun isStockLinkUrl(url: String): Boolean = isHttpsUrlOn(url, LINK_HOST)
 
 /** "#RRGGBB" as an opaque ARGB int, or null for anything else. */
 fun parseStockColor(color: String?): Int? =
-    if (color != null && HEX_COLOR.matches(color)) (0xFF000000L or color.substring(1).toLong(16)).toInt() else null
+    if (color != null && HEX_COLOR.matches(color)) (OPAQUE or color.substring(1).toLong(HEX_RADIX)).toInt() else null
 
 /** A stock photo whose URLs passed the guards; link URLs are null when they did not. */
 data class StockPhotoView(

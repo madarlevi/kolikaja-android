@@ -92,7 +92,7 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 
 ## Internet photos, v0.4.0 (2026-11-30, A-17)
 - [x] Contract v0.4.0 pinned (`api-version.txt`, checksum, regenerated `api-client/`).
-- [x] Coil 3.6.3 (`coil-compose`, `coil-network-okhttp`; OkHttp 4.12.0 stays the single OkHttp), `core/network/StockImageLoader.kt`, `core/ui/StockPhotos.kt` (guards, `choosePhoto`), `core/ui/MealPhoto.kt` (photo, badge, credit) used by `MealCard` and `MealScreen`.
+- [x] Coil 3.4.0 (`coil-compose`, `coil-network-okhttp`; OkHttp 4.12.0 stays the single OkHttp), `core/network/StockImageLoader.kt`, `core/ui/StockPhotos.kt` (guards, `choosePhoto`), `core/ui/MealPhoto.kt` (photo, badge, credit) used by `MealCard` and `MealScreen`.
 - [x] Unit tests `StockPhotosTest` (URL guards, colour, cover -> stock -> none). Strings in `values` and `values-hu`. Version 0.4.0 (versionCode 400), fastlane changelog 400 and privacy text, `THIRD_PARTY_LICENSES.md`.
 - Not done: user photos (`cover_photo`, need the auth header) are skipped with `TODO(Round 2)`; no UI for the dormitory or instance settings (`stock_photos_enabled`, `stock_photos_available`); no on-device check (no emulator here). Build, lint and tests: see the verification log (CI run URL).
 
