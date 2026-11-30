@@ -7,7 +7,7 @@ KoliKaja for Android is licensed under the GNU Affero General Public License v3.
 ([LICENSE](LICENSE)). The APK contains the third-party components below. Their licence texts ship
 inside the app (`app/src/main/assets/licenses/`, shown under "About and licences") and are uploaded
 next to the debug APK in CI. Compiled from the dependency metadata and the CI-built APK on
-2026-11-28 (legal audit); update it whenever `gradle/libs.versions.toml` changes. This is a list of
+2026-11-28 (legal audit), Coil rows added 2026-11-30 from its Gradle module metadata; update it whenever `gradle/libs.versions.toml` changes. This is a list of
 notices, not legal advice.
 
 ## Apache License 2.0 (`Apache-2.0.txt`)
@@ -17,14 +17,14 @@ notices, not legal advice.
 | AndroidX activity, activity-compose | 1.11.0 |
 | AndroidX annotation / annotation-experimental | 1.9.1 / 1.4.1 |
 | AndroidX arch-core, autofill, collection | 2.2.0, 1.0.0, 1.5.0 |
-| AndroidX Compose runtime, ui, foundation, animation, material, material-ripple | 1.9.3 (BOM 2025.10.00) |
+| AndroidX Compose runtime, ui, foundation, animation, material, material-ripple | 1.9.3 (BOM 2025.10.00); foundation may resolve to 1.9.4 through Coil |
 | AndroidX Compose material3 | 1.4.0 |
 | AndroidX concurrent-futures, core, core-ktx, core-viewtree | 1.1.0, 1.17.0, 1.17.0, 1.0.0 |
 | AndroidX customview-poolingcontainer, emoji2, graphics-path, interpolator | 1.0.0, 1.4.0, 1.0.1, 1.0.0 |
 | AndroidX datastore, datastore-preferences | 1.1.7 |
 | AndroidX lifecycle | 2.9.4 |
 | AndroidX navigation | 2.9.5 |
-| AndroidX profileinstaller, savedstate, startup-runtime, tracing, versionedparcelable | 1.4.0, 1.3.3, 1.1.1, 1.2.0, 1.1.1 |
+| AndroidX profileinstaller, savedstate, startup-runtime, tracing, versionedparcelable | 1.4.1 (raised by Coil), 1.3.3, 1.1.1, 1.2.0, 1.1.1 |
 | Kotlin standard library | 2.4.21 |
 | kotlinx.coroutines | 1.11.0 |
 | kotlinx.serialization | 1.13.0 |
@@ -32,6 +32,7 @@ notices, not legal advice.
 | OkHttp, logging-interceptor | 4.12.0 |
 | Okio | 3.16.4 (raised from 3.6.0 by Coil) |
 | Coil (coil-compose, coil-compose-core, coil, coil-core, coil-network-core, coil-network-okhttp) | 3.4.0 |
+| JetBrains Compose Multiplatform (org.jetbrains.compose foundation, foundation-layout, animation, runtime, ui, ui-text, ui-util, annotation-internal, collection-internal; via Coil, Android artifacts) | 1.9.3 |
 | Accompanist drawablepainter (via Coil) | 0.37.3 |
 | AndroidX appcompat-resources, exifinterface (via Coil) | 1.7.1, 1.4.2 |
 | Guava listenablefuture | 1.0 |

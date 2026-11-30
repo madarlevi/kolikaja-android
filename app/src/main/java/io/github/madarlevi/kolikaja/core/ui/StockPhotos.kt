@@ -39,18 +39,23 @@ data class StockPhotoView(
     val photoUrl: String?
 )
 
-/** Guards a server-provided stock photo; null when its image URLs are not acceptable. */
+/**
+ * Guards a server-provided stock photo; null when its image URLs or its credit links are not acceptable.
+ * Unsplash requires a linked credit wherever a photo is shown, so a photo without valid links is not shown.
+ */
 fun StockPhoto.toView(): StockPhotoView? {
     val image = imageUrl.toString()
     val thumb = thumbUrl.toString()
-    if (!isStockImageUrl(image) || !isStockImageUrl(thumb)) return null
+    val author = authorUrl.toString()
+    val page = photoUrl.toString()
+    if (!isStockImageUrl(image) || !isStockImageUrl(thumb) || !isStockLinkUrl(author) || !isStockLinkUrl(page)) return null
     return StockPhotoView(
         imageUrl = image,
         thumbUrl = thumb,
         colorArgb = parseStockColor(color),
         authorName = authorName,
-        authorUrl = authorUrl.toString().takeIf(::isStockLinkUrl),
-        photoUrl = photoUrl.toString().takeIf(::isStockLinkUrl)
+        authorUrl = author,
+        photoUrl = page
     )
 }
 

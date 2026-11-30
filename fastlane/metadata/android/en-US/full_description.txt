@@ -14,6 +14,6 @@ KoliKaja is the Android app for KoliKaja, a free, self-hostable menu and communi
 The app connects to a server address you enter. KoliKaja is free software (AGPL-3.0-only): anyone can run a server with one docker-compose.yml file, see https://madarlevi.github.io/kolikaja/ . Your dormitory may already run one. Release builds connect only over HTTPS.
 
 <b>Privacy</b>
-No ads, no trackers, no analytics. The app talks only to the server you choose, except that when that server enables internet photos, those photos load directly from Unsplash (they are marked as internet photos) and no KoliKaja login is sent there. Your session tokens are encrypted with the Android Keystore.
+No ads, no trackers, no analytics. The app talks only to the server you choose, except that when that server enables internet photos, those photos load directly from Unsplash (they are marked as internet photos); Unsplash then sees your IP address and the app name and version, but no KoliKaja login is sent there. Your session tokens are encrypted with the Android Keystore.
 
 This is an early preview (0.x). Photo upload, comments and notifications are not in the app yet.
