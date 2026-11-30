@@ -36,6 +36,10 @@ class FormatTest {
             ApiError(ApiError.Kind.HTTP, 409, "rating_closed").messageRes()
         )
         assertEquals(
+            R.string.auth_setup_required,
+            ApiError(ApiError.Kind.HTTP, 403, "setup_required").messageRes()
+        )
+        assertEquals(
             R.string.error_generic,
             ApiError(ApiError.Kind.HTTP, 500, "something_new").messageRes()
         )

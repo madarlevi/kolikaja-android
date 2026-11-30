@@ -69,6 +69,17 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 - [x] Security gate: CI green + `security-reviewer` subagent; the high finding and all medium/low findings fixed (A-13)
 - [x] Legal: THIRD_PARTY_LICENSES for the APK components, About screen audit (A-14; legal audit 2026-11-28)
 
+## Contract 0.3.0 and version 0.3.0 (2026-11-30)
+- [!] Client regenerated from contract v0.3.0 (`api-version.txt`, `api-contract.sha256`); app updated: setup-required
+  state on the server screen, `setup_required` registration message, `versionCode = 300` / `versionName = "0.3.0"`
+  (A-15), unit tests `ServerMetaTest` and the extended `FormatTest`.
+- NOT VERIFIED: nothing was compiled or run locally (no Android SDK); CI run pending.
+
+- [x] F-Droid preparation (2026-11-30): fastlane metadata (`fastlane/metadata/android/en-US`, `hu-HU`: title,
+  short and full description, `changelogs/300.txt`, 512×512 icon rendered from the launcher vector), draft build
+  metadata `docs/fdroid/io.github.madarlevi.kolikaja.yml`, guide `docs/FDROID.md` (based on the F-Droid
+  documentation read on 2026-11-30). Screenshots not included yet. Submission to fdroiddata is the maintainer's
+  step (GitLab account); the `v0.3.0` tag is created after the merge.
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).

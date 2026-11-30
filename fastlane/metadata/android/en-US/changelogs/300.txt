@@ -1,0 +1,4 @@
+First public release (0.3.0):
+- Works with KoliKaja servers 0.3: a new server that still needs its administrator is recognised, and the app offers to open it in the browser to finish setup
+- Clear message when registration is closed until setup
+- Today's and weekly menu, one-tap ratings with community averages, recommendations, several dormitories

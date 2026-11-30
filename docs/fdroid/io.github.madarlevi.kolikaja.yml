@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 madarlevi
+#
+# Draft F-Droid build metadata. Copy it to metadata/io.github.madarlevi.kolikaja.yml in your fork of
+# https://gitlab.com/fdroid/fdroiddata (see docs/FDROID.md). Remove these comment lines there.
+# Replace <FULL-COMMIT-HASH-OF-v0.3.0> with the output of `git rev-parse v0.3.0` in this repository.
+# Name, summary, description, icon and changelog come from fastlane/metadata/android/ in this repository.
+Categories:
+  - Internet
+License: AGPL-3.0-only
+AuthorName: madarlevi
+WebSite: https://madarlevi.github.io/kolikaja/
+SourceCode: https://github.com/madarlevi/kolikaja-android
+IssueTracker: https://github.com/madarlevi/kolikaja-android/issues
+
+AutoName: KoliKaja
+
+RepoType: git
+Repo: https://github.com/madarlevi/kolikaja-android.git
+
+Builds:
+  - versionName: 0.3.0
+    versionCode: 300
+    commit: <FULL-COMMIT-HASH-OF-v0.3.0>
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: 0.3.0
+CurrentVersionCode: 300

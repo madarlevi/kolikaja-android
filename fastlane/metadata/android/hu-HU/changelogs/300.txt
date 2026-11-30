@@ -1,0 +1,4 @@
+Első nyilvános kiadás (0.3.0):
+- Együttműködik a KoliKaja 0.3-as szerverekkel: felismeri az új, még beállításra váró szervert, és felajánlja, hogy böngészőben befejezd a beállítást
+- Egyértelmű üzenet, ha a regisztráció a beállításig zárva van
+- Mai és heti étlap, egykoppintásos értékelés közösségi átlaggal, ajánlások, több kollégium

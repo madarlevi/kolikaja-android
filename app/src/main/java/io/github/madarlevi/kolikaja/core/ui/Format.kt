@@ -72,6 +72,7 @@ fun ApiError.messageRes(): Int = when {
         "banned" -> R.string.error_banned
         "account_banned" -> R.string.error_account_banned
         "rating_closed" -> R.string.error_rating_closed
+        "setup_required" -> R.string.auth_setup_required
         "invitation_required" -> R.string.dormitories_invitation_required
         "validation_failed" -> R.string.error_validation
         else -> R.string.error_generic

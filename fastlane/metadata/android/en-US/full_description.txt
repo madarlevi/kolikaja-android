@@ -1,0 +1,19 @@
+KoliKaja is the Android app for KoliKaja, a free, self-hostable menu and community rating platform for dormitories (kollégiumok). See what is for lunch today and this week, and rate every meal with one tap.
+
+<b>Features</b>
+<ul>
+<li>Today's menu and the weekly menu of your dormitory</li>
+<li>One-tap rating on a five-step scale with the original Hungarian labels, from "Le se menj" to "Már határozottan ehetőnek nevezhető"</li>
+<li>Community average, always shown together with the number of ratings</li>
+<li>Recommend or advise against a meal</li>
+<li>Several dormitories on one server: search public dormitories, join them and switch between them</li>
+<li>Hungarian and English, dark theme</li>
+</ul>
+
+<b>You need a KoliKaja server</b>
+The app connects to a server address you enter. KoliKaja is free software (AGPL-3.0-only): anyone can run a server with one docker-compose.yml file, see https://madarlevi.github.io/kolikaja/ . Your dormitory may already run one. Release builds connect only over HTTPS.
+
+<b>Privacy</b>
+No ads, no trackers, no analytics. The app talks only to the server you choose; your login is stored encrypted with the Android Keystore.
+
+This is an early preview (0.x). Photos, comments and notifications are not in the app yet.

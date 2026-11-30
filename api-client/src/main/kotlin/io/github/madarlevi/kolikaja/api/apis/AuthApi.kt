@@ -19,6 +19,24 @@ import io.github.madarlevi.kolikaja.api.models.RegisterRequest
 
 interface AuthApi {
     /**
+     * POST auth/setup
+     * Create the first administrator (first-run setup)
+     * First-run setup of a new instance. While the instance has no account at all (&#x60;GET /meta&#x60; returns &#x60;setup_required: true&#x60;), this creates the first account as the instance&#39;s global administrator; afterwards it returns &#x60;409 setup_completed&#x60;. Accounts are never hard-deleted, so setup never reopens. It does not log in; call a login operation afterwards. Whoever reaches a fresh instance first can claim it, so the operator completes setup right after the first start, before sharing the address (docs/DECISIONS.md T-65). Same password rules as &#x60;register&#x60;. Against DNS rebinding, setup is accepted only when the instance is addressed by an IP address, &#x60;localhost&#x60;, a local name (no dot, or ending in &#x60;.local&#x60;, &#x60;.lan&#x60;, &#x60;.home.arpa&#x60;, &#x60;.internal&#x60;) or the host of its configured public address; otherwise &#x60;403 setup_host_not_allowed&#x60;. 
+     * Responses:
+     *  - 201: Administrator account created.
+     *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
+     *  - 409: The request conflicts with the current state: `already_exists`, `already_member`, `already_reported`, `last_admin`, `rating_closed`, `upload_missing` or `conflict`. 
+     *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *
+     * @param registerRequest 
+     * @return [CurrentUser]
+     */
+    @POST("auth/setup")
+    suspend fun completeSetup(@Body registerRequest: RegisterRequest): Response<CurrentUser>
+
+    /**
      * POST auth/native/login
      * Log in (native apps)
      * Native login for the Android and iOS apps. Returns an access token and a refresh token in the body. Store both in the Android Keystore / iOS Keychain only. A wrong e-mail address and a wrong password both return &#x60;401 invalid_credentials&#x60;. 
@@ -104,10 +122,11 @@ interface AuthApi {
     /**
      * POST auth/register
      * Create an account
-     * Creates an account. Registration does not log in; call a login operation afterwards. Passwords must be 12-128 characters and are rejected if they are common or equal to the e-mail address. An already registered e-mail address returns &#x60;409 already_exists&#x60;. This reveals that the address is registered; without e-mail delivery there is no uniform alternative, so it is an accepted risk limited by the &#x60;register&#x60; rate limit (docs/DECISIONS.md T-27). 
+     * Creates an account. Registration does not log in; call a login operation afterwards. On a new instance without any account, registration returns &#x60;403 setup_required&#x60; until the first-run setup (&#x60;completeSetup&#x60;) has created the administrator. Passwords must be 12-128 characters and are rejected if they are common or equal to the e-mail address. An already registered e-mail address returns &#x60;409 already_exists&#x60;. This reveals that the address is registered; without e-mail delivery there is no uniform alternative, so it is an accepted risk limited by the &#x60;register&#x60; rate limit (docs/DECISIONS.md T-27). 
      * Responses:
      *  - 201: Account created.
      *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
      *  - 409: The request conflicts with the current state: `already_exists`, `already_member`, `already_reported`, `last_admin`, `rating_closed`, `upload_missing` or `conflict`. 
      *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
      *  - 429: Rate limit exceeded (`rate_limited`).
