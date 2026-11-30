@@ -42,6 +42,9 @@ the server address the user enters. *NonFreeNet* and *TetheredNet* do not apply:
   application ID (`.debug`), so it installs next to the F-Droid version.
 
 ## Step 1 – Release v0.3.0 in this repository
+
+**Done on 2026-11-30:** PR #3 merged and `v0.3.0` tagged on `eceeb16ad7c217fcc760bc028455475dd78f41c7`. The steps
+below are kept for reference.
 1. Merge the pull request that prepared v0.3.0 after its CI run is green.
 2. Tag the merge commit on `main` (the tag name must be `v` + `versionName`, F-Droid detects updates by tags):
    ```sh
@@ -65,7 +68,8 @@ git switch -c io.github.madarlevi.kolikaja
 ## Step 4 – Add the metadata file
 1. Copy [`docs/fdroid/io.github.madarlevi.kolikaja.yml`](fdroid/io.github.madarlevi.kolikaja.yml) to
    `metadata/io.github.madarlevi.kolikaja.yml` in the fdroiddata clone and delete its comment header.
-2. Replace `<FULL-COMMIT-HASH-OF-v0.3.0>` with the hash from step 1 (F-Droid prefers the full commit hash).
+2. The commit hash is already filled in for v0.3.0 (`eceeb16ad7c217fcc760bc028455475dd78f41c7`); for later
+   releases F-Droid's update bot adds new builds from the tags itself.
 3. Check the category against `config/categories.yml` in fdroiddata (the draft uses `Internet`).
 
 ## Step 5 – Check it locally (optional but recommended)

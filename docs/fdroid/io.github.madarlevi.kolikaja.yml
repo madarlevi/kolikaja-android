@@ -3,7 +3,7 @@
 #
 # Draft F-Droid build metadata. Copy it to metadata/io.github.madarlevi.kolikaja.yml in your fork of
 # https://gitlab.com/fdroid/fdroiddata (see docs/FDROID.md). Remove these comment lines there.
-# Replace <FULL-COMMIT-HASH-OF-v0.3.0> with the output of `git rev-parse v0.3.0` in this repository.
+# The commit is the one tagged v0.3.0 in this repository (`git rev-parse v0.3.0^{commit}`).
 # Name, summary, description, icon and changelog come from fastlane/metadata/android/ in this repository.
 Categories:
   - Internet
@@ -21,7 +21,7 @@ Repo: https://github.com/madarlevi/kolikaja-android.git
 Builds:
   - versionName: 0.3.0
     versionCode: 300
-    commit: <FULL-COMMIT-HASH-OF-v0.3.0>
+    commit: eceeb16ad7c217fcc760bc028455475dd78f41c7
     subdir: app
     gradle:
       - yes
