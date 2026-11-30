@@ -31,6 +31,7 @@ import kotlinx.serialization.Contextual
 /**
  * @param commentsEnabled
  * @param photosEnabled
+ * @param stockPhotosEnabled
  * @param ratingWindowDays
  */
 @Serializable
@@ -42,6 +43,9 @@ data class DormitorySettingsInput (
 
     @SerialName(value = "photos_enabled")
     val photosEnabled: kotlin.Boolean? = null,
+
+    @SerialName(value = "stock_photos_enabled")
+    val stockPhotosEnabled: kotlin.Boolean? = null,
 
     @SerialName(value = "rating_window_days")
     val ratingWindowDays: kotlin.Int? = null

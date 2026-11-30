@@ -99,6 +99,9 @@
     <string name="rating_delete">Értékelés törlése</string>
     <string name="allergens_line">Allergének: %1$s</string>
 
+    <string name="photo_badge_internet">Internetes fotó</string>
+    <string name="photo_badge_user">Felhasználói fotó</string>
+    <string name="photo_credit_prefix">Fotó: </string>
     <string name="meal_title">Étel</string>
     <string name="meal_distribution">Így értékelték mások</string>
     <string name="meal_trusted_average">Megbízható értékelők: %1$s</string>

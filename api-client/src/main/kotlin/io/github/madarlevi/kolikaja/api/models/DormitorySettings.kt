@@ -31,6 +31,7 @@ import kotlinx.serialization.Contextual
 /**
  * @param commentsEnabled
  * @param photosEnabled
+ * @param stockPhotosEnabled Show Unsplash photos for dishes without a user photo (default true). Effective only when the instance offers them (`InstanceMeta.stock_photos_available`). 
  * @param ratingWindowDays Days after the menu date during which meals can be rated; null = no limit.
  */
 @Serializable
@@ -42,6 +43,10 @@ data class DormitorySettings (
 
     @SerialName(value = "photos_enabled")
     val photosEnabled: kotlin.Boolean,
+
+    /* Show Unsplash photos for dishes without a user photo (default true). Effective only when the instance offers them (`InstanceMeta.stock_photos_available`).  */
+    @SerialName(value = "stock_photos_enabled")
+    val stockPhotosEnabled: kotlin.Boolean,
 
     /* Days after the menu date during which meals can be rated; null = no limit. */
     @SerialName(value = "rating_window_days")

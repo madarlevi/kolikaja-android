@@ -37,6 +37,7 @@ import kotlinx.serialization.encoding.Encoder
 /**
  * @param name Instance display name configured by the operator.
  * @param setupRequired True on a new instance without any account, until the first administrator is created with `completeSetup`.
+ * @param stockPhotosAvailable True when the operator configured an Unsplash access key, so dormitories can show internet photos for dishes without a user photo (docs/DECISIONS.md T-69). 
  * @param apiVersion
  * @param serverVersion
  * @param license
@@ -56,6 +57,10 @@ data class InstanceMeta (
     /* True on a new instance without any account, until the first administrator is created with `completeSetup`. */
     @SerialName(value = "setup_required")
     val setupRequired: kotlin.Boolean,
+
+    /* True when the operator configured an Unsplash access key, so dormitories can show internet photos for dishes without a user photo (docs/DECISIONS.md T-69).  */
+    @SerialName(value = "stock_photos_available")
+    val stockPhotosAvailable: kotlin.Boolean,
 
     @SerialName(value = "api_version")
     val apiVersion: InstanceMeta.ApiVersion,

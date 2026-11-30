@@ -17,6 +17,9 @@ import io.github.madarlevi.kolikaja.api.models.Menu
 import io.github.madarlevi.kolikaja.api.models.MenuImportRequest
 import io.github.madarlevi.kolikaja.api.models.MenuImportResult
 import io.github.madarlevi.kolikaja.api.models.MenuList
+import io.github.madarlevi.kolikaja.api.models.SetStockPhotoRequest
+import io.github.madarlevi.kolikaja.api.models.StockPhotoEntry
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSearchResult
 import io.github.madarlevi.kolikaja.api.models.UpdateMealCategoryRequest
 import io.github.madarlevi.kolikaja.api.models.UpdateMenuRequest
 import io.github.madarlevi.kolikaja.api.models.WeekMenus
@@ -212,6 +215,47 @@ interface MenusApi {
      */
     @GET("dormitories/{dormitoryId}/menus")
     suspend fun listMenus(@Path("dormitoryId") dormitoryId: java.util.UUID, @Query("from") from: java.time.LocalDate, @Query("to") to: java.time.LocalDate, @Query("include_drafts") includeDrafts: kotlin.Boolean? = false): Response<MenuList>
+
+    /**
+     * GET dormitories/{dormitoryId}/stock-photos/search
+     * Search Unsplash for a dish photo
+     * Searches Unsplash through the server (the access key never reaches clients) for photos a moderator can choose with &#x60;setStockPhoto&#x60;. Counts against the instance&#39;s Unsplash request budget (&#x60;429&#x60; when it is used up). &#x60;403 feature_disabled&#x60; when the instance has no Unsplash key or the dormitory turned the feature off. 
+     * Responses:
+     *  - 200: Up to 30 candidates, best first.
+     *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *  - 503: An external service the operation needs (for example Unsplash) cannot be reached (`service_unavailable`).
+     *
+     * @param dormitoryId 
+     * @param q 
+     * @return [StockPhotoSearchResult]
+     */
+    @GET("dormitories/{dormitoryId}/stock-photos/search")
+    suspend fun searchStockPhotos(@Path("dormitoryId") dormitoryId: java.util.UUID, @Query("q") q: kotlin.String): Response<StockPhotoSearchResult>
+
+    /**
+     * PUT dormitories/{dormitoryId}/stock-photos
+     * Choose the internet photo for a dish name
+     * Sets which Unsplash photo is shown for a dish name of this dormitory when the dish has no user photo (&#x60;mode: unsplash&#x60; with &#x60;unsplash_id&#x60; from &#x60;searchStockPhotos&#x60;), turns internet photos off for that name (&#x60;none&#x60;) or lets the server choose again (&#x60;auto&#x60;). The server checks that the photo exists and loads before saving it. The dish name must belong to a dish on this dormitory&#39;s menus (&#x60;422&#x60;, field &#x60;dish_name&#x60;, &#x60;invalid_value&#x60;). Moderators together may use at most half of the instance&#39;s Unsplash request budget (&#x60;429&#x60;). &#x60;403 feature_disabled&#x60; when the instance has no Unsplash key or the dormitory turned the feature off; &#x60;503 service_unavailable&#x60; when Unsplash cannot be reached. 
+     * Responses:
+     *  - 200: The entry for the dish name.
+     *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *  - 503: An external service the operation needs (for example Unsplash) cannot be reached (`service_unavailable`).
+     *
+     * @param dormitoryId 
+     * @param setStockPhotoRequest 
+     * @return [StockPhotoEntry]
+     */
+    @PUT("dormitories/{dormitoryId}/stock-photos")
+    suspend fun setStockPhoto(@Path("dormitoryId") dormitoryId: java.util.UUID, @Body setStockPhotoRequest: SetStockPhotoRequest): Response<StockPhotoEntry>
 
     /**
      * PATCH dormitories/{dormitoryId}/meal-categories/{categoryId}

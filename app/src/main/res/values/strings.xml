@@ -108,6 +108,9 @@
     <string name="allergens_line">Allergens: %1$s</string>
 
     <!-- Meal detail -->
+    <string name="photo_badge_internet">Internet photo</string>
+    <string name="photo_badge_user">User photo</string>
+    <string name="photo_credit_prefix">Photo: </string>
     <string name="meal_title">Meal</string>
     <string name="meal_distribution">How others rated it</string>
     <string name="meal_trusted_average">Trusted reviewers: %1$s</string>
