@@ -80,7 +80,8 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
   short and full description, `changelogs/300.txt`, 512×512 icon rendered from the launcher vector), draft build
   metadata `docs/fdroid/io.github.madarlevi.kolikaja.yml`, guide `docs/FDROID.md` (based on the F-Droid
   documentation read on 2026-11-30). Screenshots not included yet. Submission to fdroiddata is the maintainer's
-  step (GitLab account); the `v0.3.0` tag is created after the merge.
+  step (GitLab account). Released: tag `v0.3.0` on `eceeb16ad7c217fcc760bc028455475dd78f41c7` (2026-11-30, maintainer
+  approved); the draft metadata carries that commit.
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).
