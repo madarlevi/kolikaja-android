@@ -49,7 +49,7 @@ api-version.txt, api-contract.sha256  pinned contract release and its checksum
 - Out of scope: push notifications (extension point only), payments, AI features.
 
 ## Git workflow
-Conventional Commits. Push only to madarlevi/kolikaja-android. The first commit on the empty default branch
+Conventional Commits. Push only to madarlevi/kolikaja-android (GitHub, primary) and to the backup gitlab.com/madarlevi/kolikaja-android, and the latter only through `.github/workflows/mirror.yml` or for the initial copy (A-16). CI secrets: `GITHUB_TOKEN` and `GITLAB_MIRROR_TOKEN` (mirror workflow only). The first commit on the empty default branch
 went directly to `main`; every later change goes through a feature branch and a pull request, squash-merged
 after CI is green. Never force-push, rewrite published history, delete branches, tags, releases or the
 repository, or change repository settings beyond description and topics.
