@@ -36,6 +36,7 @@ import kotlinx.serialization.encoding.Encoder
 
 /**
  * @param name Instance display name configured by the operator.
+ * @param setupRequired True on a new instance without any account, until the first administrator is created with `completeSetup`.
  * @param apiVersion
  * @param serverVersion
  * @param license
@@ -51,6 +52,10 @@ data class InstanceMeta (
     /* Instance display name configured by the operator. */
     @SerialName(value = "name")
     val name: kotlin.String,
+
+    /* True on a new instance without any account, until the first administrator is created with `completeSetup`. */
+    @SerialName(value = "setup_required")
+    val setupRequired: kotlin.Boolean,
 
     @SerialName(value = "api_version")
     val apiVersion: InstanceMeta.ApiVersion,

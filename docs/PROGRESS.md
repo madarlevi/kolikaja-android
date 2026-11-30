@@ -69,6 +69,18 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 - [x] Security gate: CI green + `security-reviewer` subagent; the high finding and all medium/low findings fixed (A-13)
 - [x] Legal: THIRD_PARTY_LICENSES for the APK components, About screen audit (A-14; legal audit 2026-11-28)
 
+## Contract 0.3.0 and version 0.3.0 (2026-11-30)
+- [x] Client regenerated from contract v0.3.0 (`api-version.txt`, `api-contract.sha256`); app updated: setup-required
+  state on the server screen, `setup_required` registration message, `versionCode = 300` / `versionName = "0.3.0"`
+  (A-15), unit tests `ServerMetaTest` and the extended `FormatTest`.
+- Verified by CI (not compiled locally, no Android SDK): https://github.com/madarlevi/kolikaja-android/actions/runs/46473558617
+  – contract check, gitleaks, actionlint, ktlint, detekt, unit tests (incl. `ServerMetaTest`), assembleDebug, assembleRelease.
+
+- [x] F-Droid preparation (2026-11-30): fastlane metadata (`fastlane/metadata/android/en-US`, `hu-HU`: title,
+  short and full description, `changelogs/300.txt`, 512×512 icon rendered from the launcher vector), draft build
+  metadata `docs/fdroid/io.github.madarlevi.kolikaja.yml`, guide `docs/FDROID.md` (based on the F-Droid
+  documentation read on 2026-11-30). Screenshots not included yet. Submission to fdroiddata is the maintainer's
+  step (GitLab account); the `v0.3.0` tag is created after the merge.
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).
@@ -83,3 +95,4 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 | 2026-11-28 | Full CI run (`workflow_dispatch`, whole history): https://github.com/madarlevi/kolikaja-android/actions/runs/46130434700 | PASS: gitleaks over the whole history, contract and client check, actionlint; Android build job skipped (no Gradle project yet). Later pushes have a valid range, so the first-push problem does not recur. |
 | 2026-11-28 | Android MVP, PR #2, CI runs 46150914500, 46151304259, 46152008865, 46152429433 | FAIL while bringing the build up: ktlint import layout and argument wrapping, detekt file names, generated client (duplicate imports, serialization plugin crash on `Map<String, Any>`; A-12), test call sites. Fixed one by one. |
 | 2026-11-28 | Android MVP, PR #2, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032 | PASS: contract check, gitleaks, actionlint, ktlint, detekt, unit tests, `assembleDebug`, `assembleRelease` (R8); `kolikaja-debug-apk` artifact uploaded. Not run on a device or emulator by the agent (no Android SDK locally). |
+| 2026-11-30 | v0.3.0 + F-Droid preparation, PR #3, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46473558617 | PASS: contract v0.3.0 checksum + client regeneration diff, gitleaks, actionlint, ktlint, detekt, unit tests, assembleDebug, assembleRelease. On-device check against a fresh server: not done (no emulator here). |

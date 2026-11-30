@@ -29,9 +29,11 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Contextual
 
 /**
+ * Community aggregates; individual ratings of other users are never returned. Small groups would reveal individual values, so aggregates appear only from 3 contributions: `rating_average` is null and `rating_distribution` is all zeros while `rating_count` is below 3; `trusted_rating_count` is 0 and `trusted_rating_average` null while fewer than 3 trusted reviewers rated; `recommended_count` and `not_recommended_count` are both 0 while fewer than 3 recommendations exist. 
+ *
  * @param ratingCount
- * @param ratingAverage Rounded to two decimals; null without ratings.
- * @param ratingDistribution Number of ratings with value 1, 2, 3, 4 and 5 (index 0 = value 1).
+ * @param ratingAverage Rounded to two decimals; null while `rating_count` is below 3.
+ * @param ratingDistribution Number of ratings with value 1, 2, 3, 4 and 5 (index 0 = value 1); all zeros while `rating_count` is below 3.
  * @param trustedRatingCount
  * @param trustedRatingAverage Average of trusted reviewers only. Null while `trusted_rating_count` is below 3, because the trusted reviewers are known to members and a smaller group would reveal individual ratings. 
  * @param recommendedCount
@@ -44,11 +46,11 @@ data class MealStats (
     @SerialName(value = "rating_count")
     val ratingCount: kotlin.Int,
 
-    /* Rounded to two decimals; null without ratings. */
+    /* Rounded to two decimals; null while `rating_count` is below 3. */
     @Contextual @SerialName(value = "rating_average")
     val ratingAverage: java.math.BigDecimal?,
 
-    /* Number of ratings with value 1, 2, 3, 4 and 5 (index 0 = value 1). */
+    /* Number of ratings with value 1, 2, 3, 4 and 5 (index 0 = value 1); all zeros while `rating_count` is below 3. */
     @SerialName(value = "rating_distribution")
     val ratingDistribution: kotlin.collections.List<kotlin.Int>,
 

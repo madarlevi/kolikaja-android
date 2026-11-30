@@ -14,6 +14,8 @@ import io.github.madarlevi.kolikaja.api.models.Error
 import io.github.madarlevi.kolikaja.api.models.MealCategory
 import io.github.madarlevi.kolikaja.api.models.MealCategoryList
 import io.github.madarlevi.kolikaja.api.models.Menu
+import io.github.madarlevi.kolikaja.api.models.MenuImportRequest
+import io.github.madarlevi.kolikaja.api.models.MenuImportResult
 import io.github.madarlevi.kolikaja.api.models.MenuList
 import io.github.madarlevi.kolikaja.api.models.UpdateMealCategoryRequest
 import io.github.madarlevi.kolikaja.api.models.UpdateMenuRequest
@@ -151,6 +153,26 @@ interface MenusApi {
      */
     @GET("dormitories/{dormitoryId}/menus/week")
     suspend fun getWeekMenus(@Path("dormitoryId") dormitoryId: java.util.UUID, @Query("date") date: java.time.LocalDate? = null): Response<WeekMenus>
+
+    /**
+     * POST dormitories/{dormitoryId}/menus/import
+     * Import menus (menu integration)
+     * The main way to deliver menus: an external menu application sends the menus of one or more days (typically a week) in one request, authenticated with a dormitory API key that has the &#x60;menus:write&#x60; scope (&#x60;X-API-Key&#x60;). Moderators and administrators may call it too. The integration guide is &#x60;docs/integration/menu-api.md&#x60;.  The operation is idempotent per date and meal period: a menu that does not exist is created; an existing one gets the new title, note and status, and its meals are synchronised by name (case-insensitive): meals with the same name are updated (ratings stay attached), new names are added, meals missing from the request are removed. Categories are given by name and created when they do not exist yet. Menus of other dates are not touched. The whole request is applied in one transaction; any validation error rejects all of it (&#x60;422&#x60;, field paths such as &#x60;menus[2].meals[0].name&#x60;). Imported menus are published unless &#x60;status&#x60; is &#x60;draft&#x60;. 
+     * Responses:
+     *  - 200: Import applied; one result per imported menu, in request order.
+     *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *
+     * @param dormitoryId 
+     * @param menuImportRequest 
+     * @return [MenuImportResult]
+     */
+    @POST("dormitories/{dormitoryId}/menus/import")
+    suspend fun importMenus(@Path("dormitoryId") dormitoryId: java.util.UUID, @Body menuImportRequest: MenuImportRequest): Response<MenuImportResult>
 
     /**
      * GET dormitories/{dormitoryId}/meal-categories

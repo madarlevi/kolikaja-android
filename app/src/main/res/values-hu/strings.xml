@@ -35,6 +35,10 @@
     <string name="server_error_invalid_url">Teljes címet adj meg https:// előtaggal (tesztverzióban http:// is lehet).</string>
     <string name="server_error_https_required">Ez a verzió csak https:// szerverhez csatlakozik.</string>
     <string name="server_error_not_kolikaja">Ez a szerver nem KoliKaja API (v1).</string>
+    <string name="server_setup_required">Ez a szerver még nincs beállítva. Nyisd meg a címét böngészőben, és hozd létre az adminisztrátori fiókot, aztán gyere vissza.</string>
+    <string name="server_open_browser">Megnyitás böngészőben</string>
+    <string name="server_try_again">Újra</string>
+    <string name="auth_setup_required">A szerver még nincs beállítva: előbb böngészőben hozd létre az adminisztrátori fiókot.</string>
     <string name="server_connected">Csatlakozva: %1$s</string>
 
     <string name="auth_login_tab">Bejelentkezés</string>

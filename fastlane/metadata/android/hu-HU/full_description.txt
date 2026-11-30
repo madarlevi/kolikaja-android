@@ -1,0 +1,19 @@
+A KoliKaja a KoliKaja Android-alkalmazása. A KoliKaja ingyenes, saját szerveren futtatható étlap- és közösségi értékelőplatform kollégiumoknak. Nézd meg, mi van ma és a héten az étlapon, és értékeld az ételeket egy koppintással.
+
+<b>Funkciók</b>
+<ul>
+<li>A kollégium mai és heti étlapja</li>
+<li>Egykoppintásos értékelés ötfokú skálán, az eredeti címkékkel a „Le se menj”-től a „Már határozottan ehetőnek nevezhető”-ig</li>
+<li>Közösségi átlag az értékelések számával, ha egy ételre már elég értékelés érkezett</li>
+<li>Egy étel ajánlása vagy lebeszélése</li>
+<li>Több kollégium egy szerveren: nyilvános kollégiumok keresése, csatlakozás és váltás közöttük</li>
+<li>Magyar és angol felület, alapból sötét téma</li>
+</ul>
+
+<b>KoliKaja-szerver kell hozzá</b>
+Az alkalmazás a megadott szervercímhez kapcsolódik. A KoliKaja szabad szoftver (AGPL-3.0-only): bárki futtathat szervert egyetlen docker-compose.yml fájllal, lásd https://madarlevi.github.io/kolikaja/ . Lehet, hogy a kollégiumodnak már van ilyen. A kiadási buildek csak HTTPS-en kapcsolódnak.
+
+<b>Adatvédelem</b>
+Nincs reklám, nincs követés, nincs analitika. Az alkalmazás csak a választott szerverrel kommunikál; a munkamenet tokenjeit az Android Keystore-ral titkosítva tárolja.
+
+Ez korai előzetes (0.x) verzió. Fotók, hozzászólások és értesítések még nincsenek az alkalmazásban.

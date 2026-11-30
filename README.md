@@ -24,6 +24,11 @@ open-source food menu and community rating platform for dormitories.
    `HTTP_BIND=0.0.0.0 docker compose up -d`). Debug builds accept plain `http://` for such test servers;
    release builds will require `https://`.
 
+## F-Droid
+
+The repository is prepared for F-Droid: store texts and icon in `fastlane/metadata/android/`, a draft build
+metadata file in `docs/fdroid/`, and the step-by-step submission guide in [docs/FDROID.md](docs/FDROID.md).
+
 ## How it fits together
 - The API, web app, deployment and the API contract live in
   [madarlevi/kolikaja](https://github.com/madarlevi/kolikaja).

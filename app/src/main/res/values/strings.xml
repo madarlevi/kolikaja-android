@@ -40,6 +40,10 @@
     <string name="server_error_invalid_url">Enter a full address starting with https:// (or http:// in test builds).</string>
     <string name="server_error_https_required">This build only connects to https:// servers.</string>
     <string name="server_error_not_kolikaja">This server does not look like a KoliKaja API (v1).</string>
+    <string name="server_setup_required">This server is not set up yet. Open its address in a browser, create the administrator account, then come back.</string>
+    <string name="server_open_browser">Open in browser</string>
+    <string name="server_try_again">Try again</string>
+    <string name="auth_setup_required">The server is not set up yet: create the administrator account in a browser first.</string>
     <string name="server_connected">Connected to %1$s</string>
 
     <!-- Auth -->
