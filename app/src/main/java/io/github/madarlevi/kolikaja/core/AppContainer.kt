@@ -4,6 +4,7 @@
 package io.github.madarlevi.kolikaja.core
 
 import android.app.Application
+import coil3.ImageLoader
 import io.github.madarlevi.kolikaja.BuildConfig
 import io.github.madarlevi.kolikaja.core.auth.DataStoreSessionStorage
 import io.github.madarlevi.kolikaja.core.auth.KeystoreTokenCipher
@@ -11,6 +12,7 @@ import io.github.madarlevi.kolikaja.core.auth.SessionManager
 import io.github.madarlevi.kolikaja.core.network.ApiFactory
 import io.github.madarlevi.kolikaja.core.network.ApiServices
 import io.github.madarlevi.kolikaja.core.network.ApiTokenRefresher
+import io.github.madarlevi.kolikaja.core.network.stockImageLoader
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -28,6 +30,9 @@ class AppContainer(application: Application) {
     val apiFactory: ApiFactory by lazy {
         ApiFactory(sessionManager, "KoliKaja-Android/${BuildConfig.VERSION_NAME}")
     }
+
+    /** Loads internet photos straight from Unsplash, never with KoliKaja credentials. */
+    val stockImageLoader: ImageLoader by lazy { stockImageLoader(application, "KoliKaja-Android/${BuildConfig.VERSION_NAME}") }
 
     /** Work that must finish even when the screen that started it goes away (logout). */
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)

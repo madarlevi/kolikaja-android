@@ -45,9 +45,11 @@ import io.github.madarlevi.kolikaja.api.models.RecommendationValue
 import io.github.madarlevi.kolikaja.core.ui.ErrorState
 import io.github.madarlevi.kolikaja.core.ui.Loadable
 import io.github.madarlevi.kolikaja.core.ui.LoadingState
+import io.github.madarlevi.kolikaja.core.ui.MealPhoto
 import io.github.madarlevi.kolikaja.core.ui.RatingControl
 import io.github.madarlevi.kolikaja.core.ui.allergenLine
 import io.github.madarlevi.kolikaja.core.ui.appViewModel
+import io.github.madarlevi.kolikaja.core.ui.choosePhoto
 import io.github.madarlevi.kolikaja.core.ui.formatAverage
 import io.github.madarlevi.kolikaja.core.ui.messageRes
 import io.github.madarlevi.kolikaja.core.ui.statsLine
@@ -87,6 +89,7 @@ private fun MealContent(meal: MealDetail, vm: MealViewModel, modifier: Modifier)
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        MealPhoto(meal.name, choosePhoto(meal.coverPhoto, meal.stockPhoto), Modifier.clip(RoundedCornerShape(12.dp)))
         meal.category?.let { Text(it.name.uppercase(), color = muted, style = MaterialTheme.typography.labelMedium) }
         Text(meal.name, style = MaterialTheme.typography.headlineSmall)
         meal.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }

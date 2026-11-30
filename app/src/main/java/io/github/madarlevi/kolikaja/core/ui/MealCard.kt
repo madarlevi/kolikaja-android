@@ -42,7 +42,7 @@ fun allergenLine(allergens: List<Allergen>?): String? {
     return stringResource(R.string.allergens_line, names.joinToString(", "))
 }
 
-/** Meal "poster" card: category, name, allergens, community stats and the one-tap rating row. */
+/** Meal "poster" card: photo (if any), category, name, allergens, community stats and the one-tap rating row. */
 @Composable
 fun MealCard(
     meal: MealSummary,
@@ -54,6 +54,7 @@ fun MealCard(
 ) {
     val muted = LocalKoliKajaColors.current.textMuted
     Card(modifier.fillMaxWidth().clickable(onClick = onOpen)) {
+        MealPhoto(meal.name, choosePhoto(meal.coverPhoto, meal.stockPhoto), compact = true)
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             meal.category?.let { Text(it.name.uppercase(), color = muted, style = MaterialTheme.typography.labelSmall) }
             Text(meal.name, style = MaterialTheme.typography.titleMedium)

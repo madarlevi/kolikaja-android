@@ -90,6 +90,12 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
   no GitLab pipeline or mirror push has run yet.
 - The Android SDK package versions (cmdline-tools 11076708, platforms;android-36, build-tools;36.0.0) are the implied GitHub setup, not run on GitLab yet.
 
+## Internet photos, v0.4.0 (2026-11-30, A-17)
+- [x] Contract v0.4.0 pinned (`api-version.txt`, checksum, regenerated `api-client/`).
+- [x] Coil 3.4.0 (`coil-compose`, `coil-network-okhttp`; OkHttp 4.12.0 stays the single OkHttp), `core/network/StockImageLoader.kt`, `core/ui/StockPhotos.kt` (guards, `choosePhoto`), `core/ui/MealPhoto.kt` (photo, badge, credit) used by `MealCard` and `MealScreen`.
+- [x] Unit tests `StockPhotosTest` (URL guards, colour, cover -> stock -> none). Strings in `values` and `values-hu`. Version 0.4.0 (versionCode 400), fastlane changelog 400 and privacy text, `THIRD_PARTY_LICENSES.md`.
+- Not done: user photos (`cover_photo`, need the auth header) are skipped with `TODO(Round 2)`; no UI for the dormitory or instance settings (`stock_photos_enabled`, `stock_photos_available`); no on-device check (no emulator here). Build, lint and tests: see the verification log (CI run URL).
+
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).
@@ -105,3 +111,4 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 | 2026-11-28 | Android MVP, PR #2, CI runs 46150914500, 46151304259, 46152008865, 46152429433 | FAIL while bringing the build up: ktlint import layout and argument wrapping, detekt file names, generated client (duplicate imports, serialization plugin crash on `Map<String, Any>`; A-12), test call sites. Fixed one by one. |
 | 2026-11-28 | Android MVP, PR #2, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46152970032 | PASS: contract check, gitleaks, actionlint, ktlint, detekt, unit tests, `assembleDebug`, `assembleRelease` (R8); `kolikaja-debug-apk` artifact uploaded. Not run on a device or emulator by the agent (no Android SDK locally). |
 | 2026-11-30 | v0.3.0 + F-Droid preparation, PR #3, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46473558617 | PASS: contract v0.3.0 checksum + client regeneration diff, gitleaks, actionlint, ktlint, detekt, unit tests, assembleDebug, assembleRelease. On-device check against a fresh server: not done (no emulator here). |
+| 2026-11-30 | Internet photos 0.4.0, PR #6, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46526897641 | PASS: contract check, gitleaks, actionlint, ktlint, detekt, unit tests, assembleDebug, assembleRelease (Coil 3.4.0). First attempt (run 46526222682, Coil 3.6.3) FAILED: needs compileSdk 37 and Compose 1.12 (AGP 9.1+), and detekt MagicNumber. Not run on a device or emulator. |

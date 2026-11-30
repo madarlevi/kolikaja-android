@@ -29,6 +29,7 @@ import io.github.madarlevi.kolikaja.api.models.MealDetailMenu
 import io.github.madarlevi.kolikaja.api.models.MealStats
 import io.github.madarlevi.kolikaja.api.models.PhotoRef
 import io.github.madarlevi.kolikaja.api.models.RecommendationValue
+import io.github.madarlevi.kolikaja.api.models.StockPhoto
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -53,6 +54,7 @@ import kotlinx.serialization.encoding.Encoder
  * @param commentCount
  * @param photoCount
  * @param coverPhoto
+ * @param stockPhoto Illustrative internet photo (Unsplash) for a dish without a user photo; null when a user photo exists, when the feature is off (instance or dormitory) or when no suitable photo is known yet. Clients show `cover_photo` first, then `stock_photo`, then the placeholder. 
  * @param ratingOpen Whether ratings, recommendations and photos are accepted now.
  * @param ratingClosesAt RFC 3339 timestamp in UTC.
  */
@@ -103,6 +105,10 @@ data class MealDetail (
 
     @SerialName(value = "cover_photo")
     val coverPhoto: PhotoRef?,
+
+    /* Illustrative internet photo (Unsplash) for a dish without a user photo; null when a user photo exists, when the feature is off (instance or dormitory) or when no suitable photo is known yet. Clients show `cover_photo` first, then `stock_photo`, then the placeholder.  */
+    @SerialName(value = "stock_photo")
+    val stockPhoto: StockPhoto?,
 
     /* Whether ratings, recommendations and photos are accepted now. */
     @SerialName(value = "rating_open")

@@ -1,0 +1,4 @@
+Internetes fotók (0.4):
+- A felhasználói fotó nélküli ételeknél szemléltető internetes fotó jelenhet meg az Unsplashről, „Internetes fotó” jelvénnyel és jól látható hivatkozással a fotósra és az Unsplashre
+- Együttműködik a KoliKaja 0.4-es szerverekkel; azt, hogy az internetes fotók be vannak-e kapcsolva, a szerver dönti el
+- A fotók közvetlenül az Unsplashről töltődnek be, a KoliKaja-bejelentkezésed nélkül

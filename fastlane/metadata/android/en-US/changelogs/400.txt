@@ -1,0 +1,4 @@
+Internet photos (0.4):
+- Dishes without a user photo can show an illustrative internet photo from Unsplash, marked with an "Internet photo" badge and a visible credit linking to the photographer and Unsplash
+- Works with KoliKaja servers 0.4; the server decides whether internet photos are on
+- Photos load directly from Unsplash, never with your KoliKaja login

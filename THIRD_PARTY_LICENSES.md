@@ -30,7 +30,10 @@ notices, not legal advice.
 | kotlinx.serialization | 1.13.0 |
 | Retrofit, converter-scalars, converter-kotlinx-serialization | 3.0.0 |
 | OkHttp, logging-interceptor | 4.12.0 |
-| Okio | 3.6.0 |
+| Okio | 3.16.4 (raised from 3.6.0 by Coil) |
+| Coil (coil-compose, coil-compose-core, coil, coil-core, coil-network-core, coil-network-okhttp) | 3.4.0 |
+| Accompanist drawablepainter (via Coil) | 0.37.3 |
+| AndroidX appcompat-resources, exifinterface (via Coil) | 1.7.1, 1.4.2 |
 | Guava listenablefuture | 1.0 |
 | JSpecify | 1.0.0 |
 | JetBrains annotations | 23.0.0 |
