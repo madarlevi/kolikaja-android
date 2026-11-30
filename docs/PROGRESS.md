@@ -82,6 +82,14 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
   documentation read on 2026-11-30). Screenshots not included yet. Submission to fdroiddata is the maintainer's
   step (GitLab account). Released: tag `v0.3.0` on `eceeb16ad7c217fcc760bc028455475dd78f41c7` (2026-11-30, maintainer
   approved); the draft metadata carries that commit.
+## GitLab backup mirror and GitLab CI (2026-11-30, A-16)
+- [x] `.github/workflows/mirror.yml` pushes each pushed branch and tag to gitlab.com/madarlevi/kolikaja-android with the
+  repository secret `GITLAB_MIRROR_TOKEN`; `.gitlab-ci.yml` mirrors the Linux-capable CI jobs (contract, gitleaks, actionlint, Android build).
+- Lint: GitLab CI lint API (`projects/madarlevi%2Fkolikaja-android/ci/lint`) answers `valid: true`; actionlint passes on the GitHub workflows.
+- **Not verified** until the maintainer verifies the GitLab account (identity verification) and adds `GITLAB_MIRROR_TOKEN`;
+  no GitLab pipeline or mirror push has run yet.
+- The Android SDK package versions (cmdline-tools 11076708, platforms;android-36, build-tools;36.0.0) are the implied GitHub setup, not run on GitLab yet.
+
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).

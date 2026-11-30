@@ -1,0 +1,123 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (C) 2026 madarlevi
+#
+# GitLab CI of the backup copy gitlab.com/madarlevi/kolikaja-android (docs/DECISIONS.md A-16).
+# GitHub is primary: madarlevi/kolikaja-android and its GitHub Actions CI (.github/workflows/ci.yml) stay the
+# reference; .github/workflows/mirror.yml pushes every branch and tag here. This file reproduces the
+# Linux-capable GitHub CI jobs with the same pinned versions on free GitLab Linux runners.
+# Only branch and tag pipelines run (no merge request pipelines); only the GitLab-provided
+# CI_* variables are used, no secrets.
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+      when: never
+    - when: always
+
+stages:
+  - build
+  - test
+
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+variables:
+  NODE_MAJOR: "24"
+  ACTIONLINT_VERSION: "v1.7.12"
+  SECRET_DETECTION_HISTORIC_SCAN: "true"
+  GRADLE_VERSION: "8.14.3"
+  # distributionSha256Sum of gradle-wrapper.properties
+  GRADLE_SHA256: "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531"
+  ANDROID_CMDLINE_TOOLS: "11076708"
+  ANDROID_PLATFORM: "android-36"
+  ANDROID_BUILD_TOOLS: "36.0.0"
+  ANDROID_HOME: "/opt/android-sdk"
+  ANDROID_SDK_ROOT: "/opt/android-sdk"
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+# GitHub "Contract release and generated client".
+contract:
+  stage: build
+  image: eclipse-temurin:17-jdk
+  timeout: 15m
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends curl ca-certificates git gnupg
+    - curl -fsSL "https://deb.nodesource.com/setup_${NODE_MAJOR}.x" | bash -
+    - apt-get install -y -qq --no-install-recommends nodejs
+    - java -version
+    - node --version
+  script:
+    - scripts/gen-client.sh
+    - |
+      changes="$(git status --porcelain -- api-client)"
+      if [ -n "$changes" ]; then
+        echo "$changes" | head -50
+        git diff --stat -- api-client | tail -5
+        echo "ERROR: api-client/ differs from the client generated from $(cat api-version.txt); run scripts/gen-client.sh and commit the result"
+        exit 1
+      fi
+      echo "api-client/ matches the contract $(cat api-version.txt)"
+
+# GitHub "Secret scan (gitleaks)": same gitleaks version, whole history, respects .gitleaksignore.
+gitleaks:
+  stage: test
+  image:
+    name: zricethezav/gitleaks:v8.30.1
+    entrypoint: [""]
+  timeout: 10m
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - gitleaks git --redact --verbose .
+
+# GitHub "Workflow lint (actionlint)": lints the GitHub workflows kept in this repository.
+actionlint:
+  stage: test
+  image: golang:1.27.4
+  timeout: 10m
+  script:
+    - go run "github.com/rhysd/actionlint/cmd/actionlint@${ACTIONLINT_VERSION}" -color
+
+# GitHub "Android (ktlint, detekt, unit tests, assembleDebug)": JDK 17 Temurin, Android SDK,
+# Gradle 8.14.3 (the wrapper JAR is not committed, A-09), same Gradle command.
+# SDK packages: cmdline-tools (version above), platform-tools, platforms;android-36 (compileSdk/
+# targetSdk 36, gradle/libs.versions.toml), build-tools;36.0.0 (the AGP 8.13 default).
+android:
+  stage: test
+  needs: [contract]
+  image: eclipse-temurin:17-jdk
+  timeout: 45m
+  rules:
+    - exists:
+        - settings.gradle.kts
+  cache:
+    key: gradle-${GRADLE_VERSION}
+    paths:
+      - .gradle/caches
+      - .gradle/wrapper
+  before_script:
+    - apt-get update -qq
+    - apt-get install -y -qq --no-install-recommends curl ca-certificates unzip git
+    - mkdir -p "$ANDROID_HOME/cmdline-tools"
+    - curl -fsSL -o /tmp/cmdline-tools.zip "https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_CMDLINE_TOOLS}_latest.zip"
+    - unzip -q /tmp/cmdline-tools.zip -d "$ANDROID_HOME/cmdline-tools"
+    - mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+    - export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
+    - yes | sdkmanager --licenses > /dev/null || true
+    - sdkmanager "platform-tools" "platforms;${ANDROID_PLATFORM}" "build-tools;${ANDROID_BUILD_TOOLS}"
+    - curl -fsSL -o /tmp/gradle.zip "https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+    - echo "${GRADLE_SHA256}  /tmp/gradle.zip" | sha256sum -c -
+    - unzip -q /tmp/gradle.zip -d /opt
+    - export PATH="/opt/gradle-${GRADLE_VERSION}/bin:$PATH"
+    - gradle --version
+  script:
+    - export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:/opt/gradle-${GRADLE_VERSION}/bin:$PATH"
+    - grep -q "gradle-${GRADLE_VERSION}-bin.zip" gradle/wrapper/gradle-wrapper.properties
+    - gradle --no-daemon --continue ktlintCheck detekt testDebugUnitTest assembleDebug assembleRelease
+  artifacts:
+    name: kolikaja-debug-apk
+    paths:
+      - app/build/outputs/apk/debug/*.apk
+      - LICENSE
+      - THIRD_PARTY_LICENSES.md
+    expire_in: 30 days
