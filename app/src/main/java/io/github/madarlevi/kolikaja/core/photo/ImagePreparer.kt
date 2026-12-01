@@ -3,6 +3,7 @@
 
 package io.github.madarlevi.kolikaja.core.photo
 
+import android.content.ContentResolver
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -34,39 +35,52 @@ private const val UPLOAD_DIR = "upload"
  */
 suspend fun prepareUploadImage(context: Context, source: Uri): PreparedImage = withContext(Dispatchers.IO) {
     val resolver = context.contentResolver
-    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-    runCatching { resolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it, null, bounds) } }
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) fail("not a readable image")
-    val orientation = runCatching {
-        resolver.openInputStream(source)?.use {
-            ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
-        }
-    }.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
-    val transform = exifTransform(orientation)
-
+    val bounds = readBounds(resolver, source)
+    val transform = exifTransform(readOrientation(resolver, source))
     val options = BitmapFactory.Options().apply { inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight) }
     val outDir = File(context.cacheDir, UPLOAD_DIR).apply { mkdirs() }
     val out = File(outDir, "photo-${UUID.randomUUID()}.jpg")
-    var decoded: Bitmap? = null
-    var result: Bitmap? = null
     var done = false
     try {
-        decoded = resolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it, null, options) } ?: fail("not a readable image")
-        result = uprightAndScaled(decoded, transform)
-        val bitmap = result
-        FileOutputStream(out).use { stream ->
-            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, UPLOAD_JPEG_QUALITY, stream)) fail("could not encode the image")
-        }
-        done = true
-        PreparedImage(out, bitmap.width, bitmap.height)
+        val decoded = resolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it, null, options) }
+            ?: fail("not a readable image")
+        encodeUpright(decoded, transform, out).also { done = true }
     } catch (e: IOException) {
         throw ImagePrepareException("could not write the image", e)
     } catch (e: OutOfMemoryError) {
         throw ImagePrepareException("not enough memory for the image", e)
     } finally {
         if (!done) out.delete()
-        if (result != null && result !== decoded) result.recycle()
-        decoded?.recycle()
+    }
+}
+
+/** Image size without decoding the pixels; fails for anything the platform cannot read. */
+private fun readBounds(resolver: ContentResolver, source: Uri): BitmapFactory.Options {
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    runCatching { resolver.openInputStream(source)?.use { BitmapFactory.decodeStream(it, null, bounds) } }
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0) fail("not a readable image")
+    return bounds
+}
+
+/** The EXIF orientation tag, or normal when there is none or it cannot be read. */
+private fun readOrientation(resolver: ContentResolver, source: Uri): Int = runCatching {
+    resolver.openInputStream(source)?.use {
+        ExifInterface(it).getAttributeInt(ExifInterface.TAG_ORIENTATION, ExifInterface.ORIENTATION_NORMAL)
+    }
+}.getOrNull() ?: ExifInterface.ORIENTATION_NORMAL
+
+/** Turns [decoded] upright, scales it and writes it to [out] as JPEG; recycles every bitmap it used. */
+private fun encodeUpright(decoded: Bitmap, transform: ExifTransform, out: File): PreparedImage {
+    var result: Bitmap? = null
+    try {
+        val bitmap = uprightAndScaled(decoded, transform).also { result = it }
+        FileOutputStream(out).use { stream ->
+            if (!bitmap.compress(Bitmap.CompressFormat.JPEG, UPLOAD_JPEG_QUALITY, stream)) fail("could not encode the image")
+        }
+        return PreparedImage(out, bitmap.width, bitmap.height)
+    } finally {
+        result?.let { if (it !== decoded) it.recycle() }
+        decoded.recycle()
     }
 }
 

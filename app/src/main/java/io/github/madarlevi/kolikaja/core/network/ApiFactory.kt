@@ -27,18 +27,21 @@ import okhttp3.Response
 import okhttp3.Route
 import java.util.concurrent.TimeUnit
 
-/** The generated API services of one server. */
-class ApiServices(
-    val auth: AuthApi,
-    val meta: MetaApi,
-    val me: MeApi,
-    val dormitories: DormitoriesApi,
-    val members: MembersApi,
-    val menus: MenusApi,
-    val meals: MealsApi,
-    val photos: PhotosApi,
-    val moderation: ModerationApi
-)
+/**
+ * The generated API services of one server: [plain] for calls without a session (login, refresh, meta),
+ * [authed] for everything that sends the access token, [upload] (authenticated, longer call timeout) for photos.
+ */
+class ApiServices(plain: ApiClient, authed: ApiClient, upload: ApiClient) {
+    val auth: AuthApi = plain.createService(AuthApi::class.java)
+    val meta: MetaApi = plain.createService(MetaApi::class.java)
+    val me: MeApi = authed.createService(MeApi::class.java)
+    val dormitories: DormitoriesApi = authed.createService(DormitoriesApi::class.java)
+    val members: MembersApi = authed.createService(MembersApi::class.java)
+    val menus: MenusApi = authed.createService(MenusApi::class.java)
+    val meals: MealsApi = authed.createService(MealsApi::class.java)
+    val photos: PhotosApi = upload.createService(PhotosApi::class.java)
+    val moderation: ModerationApi = authed.createService(ModerationApi::class.java)
+}
 
 /**
  * Builds OkHttp/Retrofit clients. No logging interceptor is installed, so request bodies,
@@ -76,17 +79,7 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
         val plainClient = ApiClient(apiBaseUrl(serverUrl), plain)
         // Uploads get a longer call timeout than the 30 s of ordinary calls (slow mobile connections).
         val uploadClient = ApiClient(apiBaseUrl(serverUrl), authedBuilder(base).callTimeout(UPLOAD_CALL_SECONDS, TimeUnit.SECONDS))
-        val services = ApiServices(
-            auth = plainClient.createService(AuthApi::class.java),
-            meta = plainClient.createService(MetaApi::class.java),
-            me = authedClient.createService(MeApi::class.java),
-            dormitories = authedClient.createService(DormitoriesApi::class.java),
-            members = authedClient.createService(MembersApi::class.java),
-            menus = authedClient.createService(MenusApi::class.java),
-            meals = authedClient.createService(MealsApi::class.java),
-            photos = uploadClient.createService(PhotosApi::class.java),
-            moderation = authedClient.createService(ModerationApi::class.java)
-        )
+        val services = ApiServices(plain = plainClient, authed = authedClient, upload = uploadClient)
         cached = serverUrl to services
         return services
     }
