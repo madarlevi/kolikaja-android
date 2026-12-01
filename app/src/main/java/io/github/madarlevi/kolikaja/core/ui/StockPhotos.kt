@@ -48,7 +48,9 @@ fun StockPhoto.toView(): StockPhotoView? {
     val thumb = thumbUrl.toString()
     val author = authorUrl.toString()
     val page = photoUrl.toString()
-    if (!isStockImageUrl(image) || !isStockImageUrl(thumb) || !isStockLinkUrl(author) || !isStockLinkUrl(page)) return null
+    val imagesOk = listOf(image, thumb).all(::isStockImageUrl)
+    val linksOk = listOf(author, page).all(::isStockLinkUrl)
+    if (!imagesOk || !linksOk) return null
     return StockPhotoView(
         imageUrl = image,
         thumbUrl = thumb,
