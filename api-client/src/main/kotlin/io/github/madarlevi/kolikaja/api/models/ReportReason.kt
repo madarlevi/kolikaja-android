@@ -29,7 +29,9 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * Values: SPAM,HARASSMENT,HATE_SPEECH,INAPPROPRIATE,MISINFORMATION,OTHER
+ * `not_suitable`: the content does not fit here (for example a photo that does not show the dish).
+ *
+ * Values: SPAM,HARASSMENT,HATE_SPEECH,INAPPROPRIATE,MISINFORMATION,NOT_SUITABLE,OTHER
  */
 @Serializable
 enum class ReportReason(val value: kotlin.String) {
@@ -48,6 +50,9 @@ enum class ReportReason(val value: kotlin.String) {
 
     @SerialName(value = "misinformation")
     MISINFORMATION("misinformation"),
+
+    @SerialName(value = "not_suitable")
+    NOT_SUITABLE("not_suitable"),
 
     @SerialName(value = "other")
     OTHER("other");

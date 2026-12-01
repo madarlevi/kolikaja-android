@@ -75,7 +75,7 @@ data class Notification (
 ) {
 
     /**
-     * Values: COMMENT_PERIOD_CREATED,ANNOUNCEMENT_PERIOD_PUBLISHED,MODERATION_PERIOD_CONTENT_REMOVED,MODERATION_PERIOD_SANCTION_APPLIED,MODERATION_PERIOD_SANCTION_LIFTED,MODERATION_PERIOD_REPORT_RESOLVED,MEMBERSHIP_PERIOD_ROLE_CHANGED,MEMBERSHIP_PERIOD_ADMIN_ASSIGNED,ACCOUNT_PERIOD_PASSWORD_RESET_ISSUED,ADMIN_PERIOD_OVERSIGHT
+     * Values: COMMENT_PERIOD_CREATED,ANNOUNCEMENT_PERIOD_PUBLISHED,MODERATION_PERIOD_CONTENT_REMOVED,MODERATION_PERIOD_SANCTION_APPLIED,MODERATION_PERIOD_SANCTION_LIFTED,MODERATION_PERIOD_REPORT_RESOLVED,MEMBERSHIP_PERIOD_ROLE_CHANGED,MEMBERSHIP_PERIOD_ADMIN_ASSIGNED,ACCOUNT_PERIOD_PASSWORD_RESET_ISSUED,ADMIN_PERIOD_OVERSIGHT,MODERATION_PERIOD_REPORT_CREATED,PHOTO_PERIOD_APPROVED,PHOTO_PERIOD_DECLINED,PHOTO_PERIOD_UPLOAD_BLOCKED
      */
     @Serializable
     enum class Kind(val value: kotlin.String) {
@@ -88,7 +88,11 @@ data class Notification (
         @SerialName(value = "membership.role_changed") MEMBERSHIP_PERIOD_ROLE_CHANGED("membership.role_changed"),
         @SerialName(value = "membership.admin_assigned") MEMBERSHIP_PERIOD_ADMIN_ASSIGNED("membership.admin_assigned"),
         @SerialName(value = "account.password_reset_issued") ACCOUNT_PERIOD_PASSWORD_RESET_ISSUED("account.password_reset_issued"),
-        @SerialName(value = "admin.oversight") ADMIN_PERIOD_OVERSIGHT("admin.oversight");
+        @SerialName(value = "admin.oversight") ADMIN_PERIOD_OVERSIGHT("admin.oversight"),
+        @SerialName(value = "moderation.report_created") MODERATION_PERIOD_REPORT_CREATED("moderation.report_created"),
+        @SerialName(value = "photo.approved") PHOTO_PERIOD_APPROVED("photo.approved"),
+        @SerialName(value = "photo.declined") PHOTO_PERIOD_DECLINED("photo.declined"),
+        @SerialName(value = "photo.upload_blocked") PHOTO_PERIOD_UPLOAD_BLOCKED("photo.upload_blocked");
     }
 
 }

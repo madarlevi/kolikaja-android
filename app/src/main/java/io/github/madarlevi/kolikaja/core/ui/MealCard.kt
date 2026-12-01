@@ -21,6 +21,7 @@ import io.github.madarlevi.kolikaja.R
 import io.github.madarlevi.kolikaja.api.models.Allergen
 import io.github.madarlevi.kolikaja.api.models.MealStats
 import io.github.madarlevi.kolikaja.api.models.MealSummary
+import io.github.madarlevi.kolikaja.core.report.ReportTarget
 import io.github.madarlevi.kolikaja.core.ui.theme.LocalKoliKajaColors
 
 /** "4,3 · 12 értékelés", "2 értékelés" (average hidden below 3) or "Még nincs értékelés". */
@@ -50,11 +51,12 @@ fun MealCard(
     ratingEnabled: Boolean,
     onRate: (Int) -> Unit,
     onOpen: () -> Unit,
+    onReport: (ReportTarget) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val muted = LocalKoliKajaColors.current.textMuted
     Card(modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        MealPhoto(meal.name, choosePhoto(meal.coverPhoto, meal.stockPhoto), compact = true)
+        MealPhoto(meal.name, meal.id, choosePhoto(meal.coverPhoto, meal.stockPhoto), onReport, compact = true)
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             meal.category?.let { Text(it.name.uppercase(), color = muted, style = MaterialTheme.typography.labelSmall) }
             Text(meal.name, style = MaterialTheme.typography.titleMedium)

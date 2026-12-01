@@ -44,36 +44,93 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
+import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import io.github.madarlevi.kolikaja.R
+import io.github.madarlevi.kolikaja.core.report.ReportFlagButton
+import io.github.madarlevi.kolikaja.core.report.ReportTarget
+import io.github.madarlevi.kolikaja.core.report.reportTargetFor
+import java.util.UUID
 
 private const val PHOTO_ASPECT = 16f / 9f
 private const val SCRIM_ALPHA = 0.72f
 private const val UNSPLASH = "Unsplash"
 
 /**
- * The photo area of a meal: an internet photo with its corner badge and Unsplash credit.
+ * The photo area of a meal: the user cover photo (badge "User photo") or the internet photo (badge,
+ * Unsplash credit), with a report flag in the corner; nothing is drawn when there is no photo.
  *
- * Images load straight from the given URLs (hotlinking) and are shown only once loaded; until then
- * the photo's dominant colour (or a neutral surface) is the background. [compact] uses the ~400 px
- * thumbnail and a small credit line (list cards), otherwise the ~1080 px image with a full credit row.
- * Nothing is drawn when there is no photo.
- *
- * TODO(Round 2): user photos ([MealPhotoChoice.User]) are served by the KoliKaja server and need the
- * auth header; they are not shown yet.
+ * User photos come from the KoliKaja server and are loaded with the authenticated image loader (access token
+ * only for the server's origin); internet photos load straight from Unsplash without credentials. Images
+ * are shown, with badge, flag and credit, only once loaded; until then the photo's dominant colour (or a
+ * neutral surface) is the background. [compact] uses the small thumbnail and a small credit line (list cards),
+ * otherwise the larger image with a full credit row. [onReport] receives what a report would be about
+ * (the photo, or the meal for an internet photo).
  */
 @Composable
-fun MealPhoto(name: String, choice: MealPhotoChoice, modifier: Modifier = Modifier, compact: Boolean = false) {
-    if (choice !is MealPhotoChoice.Stock) return
-    val photo = choice.photo
-    val loader = appContainer().stockImageLoader
-    var loaded by remember(photo.imageUrl) { mutableStateOf(false) }
-    val background = photo.colorArgb?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceVariant
+fun MealPhoto(
+    name: String,
+    mealId: UUID,
+    choice: MealPhotoChoice,
+    onReport: (ReportTarget) -> Unit,
+    modifier: Modifier = Modifier,
+    compact: Boolean = false
+) {
+    val container = appContainer()
+    val reportTarget = reportTargetFor(choice, mealId)
+    when (choice) {
+        is MealPhotoChoice.User -> {
+            val serverUrl = container.sessionManager.state.value.serverUrl
+            val reference = if (compact) choice.photo.urls.thumb else choice.photo.urls.medium
+            val url = resolvePhotoUrl(serverUrl, reference) ?: return
+            PhotoFrame(
+                model = url,
+                name = name,
+                loader = container.photoImageLoader,
+                badge = stringResource(R.string.photo_badge_user),
+                showGlobe = false,
+                background = MaterialTheme.colorScheme.surfaceVariant,
+                onReport = reportTarget?.let { { onReport(it) } },
+                modifier = modifier
+            )
+        }
+        is MealPhotoChoice.Stock -> {
+            val photo = choice.photo
+            PhotoFrame(
+                model = if (compact) photo.thumbUrl else photo.imageUrl,
+                name = name,
+                loader = container.stockImageLoader,
+                badge = stringResource(R.string.photo_badge_internet),
+                showGlobe = true,
+                background = photo.colorArgb?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceVariant,
+                onReport = reportTarget?.let { { onReport(it) } },
+                modifier = modifier,
+                credit = { if (compact) CompactCredit(photo) else FullCredit(photo) }
+            )
+        }
+        MealPhotoChoice.None -> Unit
+    }
+}
+
+/** The 16:9 photo with its badge and report flag; [credit] (internet photos) is shown below once loaded. */
+@Composable
+fun PhotoFrame(
+    model: String,
+    name: String,
+    loader: ImageLoader,
+    badge: String,
+    showGlobe: Boolean,
+    background: Color,
+    onReport: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    credit: @Composable () -> Unit = {}
+) {
+    var loaded by remember(model) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().aspectRatio(PHOTO_ASPECT).background(background)) {
             AsyncImage(
-                model = if (compact) photo.thumbUrl else photo.imageUrl,
+                model = model,
                 contentDescription = name,
                 imageLoader = loader,
                 contentScale = ContentScale.Crop,
@@ -81,12 +138,11 @@ fun MealPhoto(name: String, choice: MealPhotoChoice, modifier: Modifier = Modifi
                 modifier = Modifier.matchParentSize()
             )
             if (loaded) {
-                PhotoBadge(stringResource(R.string.photo_badge_internet), Modifier.align(Alignment.TopStart).padding(8.dp))
+                PhotoBadge(badge, Modifier.align(Alignment.TopStart).padding(8.dp), showGlobe)
+                if (onReport != null) ReportFlagButton(onReport, Modifier.align(Alignment.TopEnd))
             }
         }
-        if (loaded) {
-            if (compact) CompactCredit(photo) else FullCredit(photo)
-        }
+        if (loaded) credit()
     }
 }
 

@@ -1,0 +1,6 @@
+Felhasználói fotók (0.5):
+- Tölts fel fotót egy ételről a fotóválasztóból vagy a kamerából; küldés előtt a telefonon lekicsinyítjük, és eltávolítjuk belőle az EXIF- és helyadatokat
+- Szavazz mások fotóira tetszik/nem tetszik gombbal; az új fotók próbaidőszakkal indulnak
+- Jelents bármilyen fotót, az internetes fotókat is, indoklással és opcionális részletekkel
+- A felhasználói fotók „Felhasználói fotó” jelvénnyel jelennek meg az étlapon és az étel oldalán; csak a KoliKaja-szerverről, a bejelentkezéseddel töltődnek be
+- Együttműködik a KoliKaja 0.5-ös szerverekkel

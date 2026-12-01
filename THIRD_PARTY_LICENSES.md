@@ -34,7 +34,8 @@ notices, not legal advice.
 | Coil (coil-compose, coil-compose-core, coil, coil-core, coil-network-core, coil-network-okhttp) | 3.4.0 |
 | JetBrains Compose Multiplatform (org.jetbrains.compose foundation, foundation-layout, animation, runtime, ui, ui-text, ui-util, annotation-internal, collection-internal; via Coil, Android artifacts) | 1.9.3 |
 | Accompanist drawablepainter (via Coil) | 0.37.3 |
-| AndroidX appcompat-resources, exifinterface (via Coil) | 1.7.1, 1.4.2 |
+| AndroidX appcompat-resources (via Coil) | 1.7.1 |
+| AndroidX exifinterface (direct since 0.5.0, EXIF orientation of upload photos; also required by Coil) | 1.4.2 |
 | Guava listenablefuture | 1.0 |
 | JSpecify | 1.0.0 |
 | JetBrains annotations | 23.0.0 |

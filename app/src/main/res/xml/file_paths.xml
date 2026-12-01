@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: AGPL-3.0-only -->
+<!-- Copyright (C) 2026 madarlevi -->
+<!-- Only the camera capture folder of the app cache is shared with the camera app (FileProvider). -->
+<paths>
+    <cache-path name="camera" path="camera/" />
+</paths>

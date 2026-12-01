@@ -45,7 +45,7 @@ import kotlinx.serialization.encoding.Encoder
  * @param reporter
  * @param targetType
  * @param targetId Null if the reported content was purged after resolution.
- * @param subjectUser The user the report is about (the reported user or the author of the reported content).
+ * @param subjectUser The user the report is about (the reported user or the author of the reported content); null for an internet photo (`stock_photo`), which has no author in this instance. 
  * @param reason
  * @param details
  * @param contentSnapshot Text of a reported comment at report time.
@@ -79,9 +79,9 @@ data class Report (
     @Contextual @SerialName(value = "target_id")
     val targetId: java.util.UUID?,
 
-    /* The user the report is about (the reported user or the author of the reported content). */
+    /* The user the report is about (the reported user or the author of the reported content); null for an internet photo (`stock_photo`), which has no author in this instance.  */
     @SerialName(value = "subject_user")
-    val subjectUser: UserRef,
+    val subjectUser: UserRef?,
 
     @Contextual @SerialName(value = "reason")
     val reason: ReportReason,

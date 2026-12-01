@@ -1,0 +1,6 @@
+User photos (0.5):
+- Upload a photo of a dish from the photo picker or the camera; it is scaled down and stripped of EXIF and location data on your phone before it is sent to your server
+- Vote on other people's photos with thumbs up or down; new photos start with a trial
+- Report any photo, including internet photos, with a reason and optional details
+- User photos are shown on meal cards and on the meal screen with a "User photo" badge; they load only from your KoliKaja server, with your login
+- Works with KoliKaja servers 0.5

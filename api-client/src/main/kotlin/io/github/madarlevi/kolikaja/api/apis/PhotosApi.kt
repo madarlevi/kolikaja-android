@@ -11,9 +11,12 @@ import io.github.madarlevi.kolikaja.api.models.CurrentUser
 import io.github.madarlevi.kolikaja.api.models.Error
 import io.github.madarlevi.kolikaja.api.models.Photo
 import io.github.madarlevi.kolikaja.api.models.PhotoPage
-import io.github.madarlevi.kolikaja.api.models.PhotoUploadTicket
+import io.github.madarlevi.kolikaja.api.models.PhotoReview
+import io.github.madarlevi.kolikaja.api.models.PhotoVoteRequest
 import io.github.madarlevi.kolikaja.api.models.UploadRequest
 import io.github.madarlevi.kolikaja.api.models.UploadTicket
+
+import okhttp3.MultipartBody
 
 interface PhotosApi {
     /**
@@ -36,26 +39,6 @@ interface PhotosApi {
     suspend fun completeAvatarUpload(@Path("uploadId") uploadId: java.util.UUID): Response<CurrentUser>
 
     /**
-     * POST dormitories/{dormitoryId}/photos/{photoId}/complete
-     * Finish a meal photo upload
-     * Validates the uploaded object (magic bytes, size, pixel dimensions), re-encodes it without any metadata (EXIF, GPS) and creates the &#x60;thumb&#x60;, &#x60;medium&#x60; and &#x60;large&#x60; variants. Only the uploader can complete. A missing upload returns &#x60;409 upload_missing&#x60;; a rejected image &#x60;422 image_rejected&#x60;. 
-     * Responses:
-     *  - 200: Photo ready.
-     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
-     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
-     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
-     *  - 409: The request conflicts with the current state: `already_exists`, `already_member`, `already_reported`, `last_admin`, `rating_closed`, `upload_missing` or `conflict`. 
-     *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
-     *  - 429: Rate limit exceeded (`rate_limited`).
-     *
-     * @param dormitoryId 
-     * @param photoId 
-     * @return [Photo]
-     */
-    @POST("dormitories/{dormitoryId}/photos/{photoId}/complete")
-    suspend fun completePhotoUpload(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("photoId") photoId: java.util.UUID): Response<Photo>
-
-    /**
      * POST me/avatar/uploads
      * Start a profile picture upload
      * Returns a presigned POST policy for direct upload to object storage. The client sends a &#x60;multipart/form-data&#x60; POST to &#x60;upload.url&#x60; with every entry of &#x60;upload.fields&#x60; followed by the file in the field named &#x60;file&#x60;. Then it calls the complete operation. 
@@ -75,25 +58,28 @@ interface PhotosApi {
 
     /**
      * POST dormitories/{dormitoryId}/meals/{mealId}/photos
-     * Start a meal photo upload
-     * Returns a presigned POST policy for direct upload to object storage, limited to the declared content type and size and valid for a few minutes. Same availability rules as ratings (&#x60;409 rating_closed&#x60;); &#x60;403 feature_disabled&#x60; when photos are turned off. 
+     * Upload a meal photo
+     * Uploads a photo for the meal as &#x60;multipart/form-data&#x60; with one part named &#x60;file&#x60; (JPEG, PNG or WebP, at most &#x60;InstanceMeta.limits.photo_max_bytes&#x60;, 10 MiB by default, and 40 megapixels). The server checks the file type by its content, turns the image upright according to its orientation tag, removes all metadata (EXIF, GPS), stores JPEG variants &#x60;thumb&#x60; (400 px), &#x60;medium&#x60; (1080 px) and &#x60;large&#x60; (2048 px, long side) in its data volume and returns the photo, which starts its trial (docs/DECISIONS.md T-71). Same availability rules as ratings (&#x60;409 rating_closed&#x60;); &#x60;403 feature_disabled&#x60; when photos are turned off in the dormitory; &#x60;403 photo_upload_blocked&#x60; while the user has an active photo upload block; &#x60;413 payload_too_large&#x60;; &#x60;415 unsupported_media_type&#x60;; &#x60;422 image_rejected&#x60; for unreadable, too large or malformed images. 
      * Responses:
-     *  - 201: Upload ticket.
+     *  - 201: The stored photo (in trial).
      *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
      *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
      *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
      *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
      *  - 409: The request conflicts with the current state: `already_exists`, `already_member`, `already_reported`, `last_admin`, `rating_closed`, `upload_missing` or `conflict`. 
+     *  - 413: The upload exceeds the size limit (`payload_too_large`).
+     *  - 415: The upload is not a JPEG, PNG or WebP image (`unsupported_media_type`).
      *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
      *  - 429: Rate limit exceeded (`rate_limited`).
      *
      * @param dormitoryId 
      * @param mealId 
-     * @param uploadRequest 
-     * @return [PhotoUploadTicket]
+     * @param file 
+     * @return [Photo]
      */
+    @Multipart
     @POST("dormitories/{dormitoryId}/meals/{mealId}/photos")
-    suspend fun createPhotoUpload(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("mealId") mealId: java.util.UUID, @Body uploadRequest: UploadRequest): Response<PhotoUploadTicket>
+    suspend fun createPhotoUpload(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("mealId") mealId: java.util.UUID, @Part file: MultipartBody.Part): Response<Photo>
 
     /**
      * DELETE me/avatar
@@ -127,6 +113,24 @@ interface PhotosApi {
      */
     @DELETE("dormitories/{dormitoryId}/photos/{photoId}")
     suspend fun deletePhoto(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("photoId") photoId: java.util.UUID): Response<Unit>
+
+    /**
+     * DELETE dormitories/{dormitoryId}/photos/{photoId}/my-vote
+     * Remove my vote from a photo
+     * 
+     * Responses:
+     *  - 204: Vote removed (also when there was none).
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *
+     * @param dormitoryId 
+     * @param photoId 
+     * @return [Unit]
+     */
+    @DELETE("dormitories/{dormitoryId}/photos/{photoId}/my-vote")
+    suspend fun deletePhotoVote(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("photoId") photoId: java.util.UUID): Response<Unit>
 
 
     /**
@@ -197,7 +201,7 @@ interface PhotosApi {
      *
      * @param dormitoryId 
      * @param photoId 
-     * @param variant &#x60;thumb&#x60; (longest edge 320 px), &#x60;medium&#x60; (1024 px) or &#x60;large&#x60; (2048 px).
+     * @param variant &#x60;thumb&#x60; (longest edge 400 px), &#x60;medium&#x60; (1080 px) or &#x60;large&#x60; (2048 px), JPEG without metadata.
      * @return [kotlin.String]
      */
     @GET("dormitories/{dormitoryId}/photos/{photoId}/images/{variant}")
@@ -241,5 +245,26 @@ interface PhotosApi {
      */
     @GET("dormitories/{dormitoryId}/meals/{mealId}/photos")
     suspend fun listMealPhotos(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("mealId") mealId: java.util.UUID, @Query("cursor") cursor: kotlin.String? = null, @Query("limit") limit: kotlin.Int? = 20): Response<PhotoPage>
+
+    /**
+     * PUT dormitories/{dormitoryId}/photos/{photoId}/my-vote
+     * Like or dislike a photo
+     * Records the caller&#39;s vote on a user photo (one per user, changeable). Votes decide whether a photo in its trial becomes the cover for everyone and rank approved photos (docs/DECISIONS.md T-71). Users cannot vote on their own photos (&#x60;403&#x60;). 
+     * Responses:
+     *  - 200: The photo's review after the vote.
+     *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *
+     * @param dormitoryId 
+     * @param photoId 
+     * @param photoVoteRequest 
+     * @return [PhotoReview]
+     */
+    @PUT("dormitories/{dormitoryId}/photos/{photoId}/my-vote")
+    suspend fun votePhoto(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("photoId") photoId: java.util.UUID, @Body photoVoteRequest: PhotoVoteRequest): Response<PhotoReview>
 
 }

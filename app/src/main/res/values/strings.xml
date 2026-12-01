@@ -156,4 +156,44 @@
     <string name="about_view_license">Licence (AGPL-3.0-only)</string>
     <string name="about_open_source">Open-source components</string>
     <string name="about_trademarks">Trademark rules of this server</string>
+
+    <!-- User photos (Round 2) -->
+    <string name="photos_title">Photos</string>
+    <string name="photos_empty">No photos yet. Be the first to upload one.</string>
+    <string name="photos_more">Show more photos</string>
+    <string name="photo_upload">Upload photo</string>
+    <string name="photo_take">Take photo</string>
+    <string name="photo_preparing">Preparing the photo…</string>
+    <string name="photo_uploading">Uploading… %1$d%%</string>
+    <string name="photo_uploaded">Photo uploaded. Others can now vote on it.</string>
+    <string name="photo_unreadable">This file could not be read as a picture. Try a JPEG, PNG or WebP photo.</string>
+    <string name="photo_no_camera">No camera app was found on this phone.</string>
+    <string name="photo_by">Photo by %1$s</string>
+    <string name="photo_author_deleted">Deleted user</string>
+    <string name="photo_review_trial">New photo – vote!</string>
+    <string name="photo_review_approved">Approved</string>
+    <string name="photo_review_declined">Not approved</string>
+    <string name="photo_vote_like">Like, %1$d likes</string>
+    <string name="photo_vote_dislike">Dislike, %1$d dislikes</string>
+    <string name="error_feature_disabled">This feature is turned off in this dormitory.</string>
+    <string name="error_photo_upload_blocked">Photo upload is temporarily blocked because several of your uploaded photos did not pass. A moderator can lift the block.</string>
+    <string name="error_photo_too_large">The photo is too large for this server.</string>
+    <string name="error_photo_unsupported">Only JPEG, PNG and WebP photos can be uploaded.</string>
+    <string name="error_image_rejected">The server could not accept this photo. Try another one.</string>
+
+    <!-- Reports -->
+    <string name="report_action">Report photo</string>
+    <string name="report_title">Report photo</string>
+    <string name="report_hint">Moderators of the dormitory will review it. Choose what is wrong:</string>
+    <string name="report_details">Details (optional)</string>
+    <string name="report_send">Send report</string>
+    <string name="report_sent">Thank you, the report was sent to the moderators.</string>
+    <string name="report_already_reported">You have already reported this.</string>
+    <string name="report_reason_spam">Spam or advertising</string>
+    <string name="report_reason_harassment">Harassment</string>
+    <string name="report_reason_hate_speech">Hate speech</string>
+    <string name="report_reason_inappropriate">Inappropriate content</string>
+    <string name="report_reason_misinformation">Misleading</string>
+    <string name="report_reason_not_suitable">Does not belong here</string>
+    <string name="report_reason_other">Other</string>
 </resources>

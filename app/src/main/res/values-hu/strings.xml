@@ -144,4 +144,44 @@
     <string name="about_view_license">Licenc (AGPL-3.0-only)</string>
     <string name="about_open_source">Nyílt forráskódú összetevők</string>
     <string name="about_trademarks">A szerver védjegyszabályai</string>
+
+    <!-- Felhasználói fotók (2. kör) -->
+    <string name="photos_title">Fotók</string>
+    <string name="photos_empty">Még nincs fotó. Tölts fel elsőként egyet.</string>
+    <string name="photos_more">További fotók</string>
+    <string name="photo_upload">Fotó feltöltése</string>
+    <string name="photo_take">Fotó készítése</string>
+    <string name="photo_preparing">A fotó előkészítése…</string>
+    <string name="photo_uploading">Feltöltés… %1$d%%</string>
+    <string name="photo_uploaded">A fotó feltöltve. Mások mostantól szavazhatnak rá.</string>
+    <string name="photo_unreadable">Ezt a fájlt nem sikerült képként beolvasni. Próbálj JPEG, PNG vagy WebP fotót.</string>
+    <string name="photo_no_camera">Nem található kamera alkalmazás a telefonon.</string>
+    <string name="photo_by">Fotó: %1$s</string>
+    <string name="photo_author_deleted">Törölt felhasználó</string>
+    <string name="photo_review_trial">Új fotó – szavazz!</string>
+    <string name="photo_review_approved">Elfogadva</string>
+    <string name="photo_review_declined">Nem fogadták el</string>
+    <string name="photo_vote_like">Tetszik, %1$d tetszés</string>
+    <string name="photo_vote_dislike">Nem tetszik, %1$d nemtetszés</string>
+    <string name="error_feature_disabled">Ez a funkció ki van kapcsolva ebben a kollégiumban.</string>
+    <string name="error_photo_upload_blocked">A fotófeltöltés átmenetileg tiltva van, mert több feltöltött fotód sem felelt meg. Egy moderátor feloldhatja.</string>
+    <string name="error_photo_too_large">A fotó túl nagy ehhez a szerverhez.</string>
+    <string name="error_photo_unsupported">Csak JPEG, PNG és WebP fotó tölthető fel.</string>
+    <string name="error_image_rejected">A szerver nem tudta elfogadni ezt a fotót. Próbálj másikat.</string>
+
+    <!-- Jelentések -->
+    <string name="report_action">Fotó jelentése</string>
+    <string name="report_title">Fotó jelentése</string>
+    <string name="report_hint">A kollégium moderátorai megnézik. Válaszd ki, mi a probléma:</string>
+    <string name="report_details">Részletek (nem kötelező)</string>
+    <string name="report_send">Jelentés elküldése</string>
+    <string name="report_sent">Köszönjük, a jelentést elküldtük a moderátoroknak.</string>
+    <string name="report_already_reported">Ezt már jelentetted.</string>
+    <string name="report_reason_spam">Spam vagy reklám</string>
+    <string name="report_reason_harassment">Zaklatás</string>
+    <string name="report_reason_hate_speech">Gyűlöletbeszéd</string>
+    <string name="report_reason_inappropriate">Nem helyénvaló tartalom</string>
+    <string name="report_reason_misinformation">Félrevezető</string>
+    <string name="report_reason_not_suitable">Nem ide való</string>
+    <string name="report_reason_other">Egyéb</string>
 </resources>

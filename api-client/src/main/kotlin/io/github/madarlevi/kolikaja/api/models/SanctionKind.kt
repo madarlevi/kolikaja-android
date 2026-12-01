@@ -29,7 +29,9 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * Values: SUSPENSION,BAN
+ * `photo_upload_block`: the user cannot upload photos in the dormitory (set automatically for 30 days after three bad photos in a row, docs/DECISIONS.md T-71, or by a moderator); everything else still works. 
+ *
+ * Values: SUSPENSION,BAN,PHOTO_UPLOAD_BLOCK
  */
 @Serializable
 enum class SanctionKind(val value: kotlin.String) {
@@ -38,7 +40,10 @@ enum class SanctionKind(val value: kotlin.String) {
     SUSPENSION("suspension"),
 
     @SerialName(value = "ban")
-    BAN("ban");
+    BAN("ban"),
+
+    @SerialName(value = "photo_upload_block")
+    PHOTO_UPLOAD_BLOCK("photo_upload_block");
 
     /**
      * Override [toString()] to avoid using the enum variable name as the value, and instead use
