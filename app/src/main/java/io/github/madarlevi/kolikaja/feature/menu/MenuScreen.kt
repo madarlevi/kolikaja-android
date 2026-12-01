@@ -38,6 +38,9 @@ import io.github.madarlevi.kolikaja.api.models.DayMenus
 import io.github.madarlevi.kolikaja.api.models.Menu
 import io.github.madarlevi.kolikaja.api.models.WeekMenus
 import io.github.madarlevi.kolikaja.core.auth.DormitoryRef
+import io.github.madarlevi.kolikaja.core.report.ReportHost
+import io.github.madarlevi.kolikaja.core.report.ReportTarget
+import io.github.madarlevi.kolikaja.core.report.rememberReportState
 import io.github.madarlevi.kolikaja.core.ui.EmptyState
 import io.github.madarlevi.kolikaja.core.ui.ErrorState
 import io.github.madarlevi.kolikaja.core.ui.Loadable
@@ -61,6 +64,7 @@ fun MenuScreen(dormitory: DormitoryRef, onOpenMeal: (UUID) -> Unit, onSettings: 
     val vm = appViewModel(key = "menu-${dormitory.id}") { MenuViewModel(it, dormitoryId) }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val report = rememberReportState()
     val context = LocalContext.current
     LaunchedEffect(vm) {
         vm.events.collect { event ->
@@ -94,17 +98,24 @@ fun MenuScreen(dormitory: DormitoryRef, onOpenMeal: (UUID) -> Unit, onSettings: 
             }
             PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { vm.load(refresh = true) }, modifier = Modifier.fillMaxSize()) {
                 if (state.tab == 0) {
-                    TodayTab(state.today, state.pending, vm, onOpenMeal)
+                    TodayTab(state.today, state.pending, vm, onOpenMeal, report::open)
                 } else {
-                    WeekTab(state.week, state.pending, vm, onOpenMeal)
+                    WeekTab(state.week, state.pending, vm, onOpenMeal, report::open)
                 }
             }
         }
     }
+    ReportHost(report, dormitoryId, snackbar)
 }
 
 @Composable
-private fun TodayTab(today: Loadable<DayMenus>, pending: Map<UUID, Int?>, vm: MenuViewModel, onOpenMeal: (UUID) -> Unit) {
+private fun TodayTab(
+    today: Loadable<DayMenus>,
+    pending: Map<UUID, Int?>,
+    vm: MenuViewModel,
+    onOpenMeal: (UUID) -> Unit,
+    onReport: (ReportTarget) -> Unit
+) {
     when (today) {
         Loadable.Loading -> LoadingState()
         is Loadable.Failed -> ErrorState(today.error, { vm.load() })
@@ -115,7 +126,7 @@ private fun TodayTab(today: Loadable<DayMenus>, pending: Map<UUID, Int?>, vm: Me
             } else {
                 val todayDate = LocalDate.now(zone(day.timezone))
                 LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    menuItems(day.menus, todayDate, pending, vm, onOpenMeal)
+                    menuItems(day.menus, todayDate, pending, vm, onOpenMeal, onReport)
                 }
             }
         }
@@ -123,7 +134,13 @@ private fun TodayTab(today: Loadable<DayMenus>, pending: Map<UUID, Int?>, vm: Me
 }
 
 @Composable
-private fun WeekTab(week: Loadable<WeekMenus>, pending: Map<UUID, Int?>, vm: MenuViewModel, onOpenMeal: (UUID) -> Unit) {
+private fun WeekTab(
+    week: Loadable<WeekMenus>,
+    pending: Map<UUID, Int?>,
+    vm: MenuViewModel,
+    onOpenMeal: (UUID) -> Unit,
+    onReport: (ReportTarget) -> Unit
+) {
     val locale = LocalConfiguration.current.locales[0]
     val dayFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
     when (week) {
@@ -147,7 +164,7 @@ private fun WeekTab(week: Loadable<WeekMenus>, pending: Map<UUID, Int?>, vm: Men
                     if (day.menus.isEmpty()) {
                         item(key = "empty-${day.date}") { Text(noMenu, color = muted) }
                     }
-                    menuItems(day.menus, todayDate, pending, vm, onOpenMeal)
+                    menuItems(day.menus, todayDate, pending, vm, onOpenMeal, onReport)
                 }
             }
         }
@@ -159,7 +176,8 @@ private fun LazyListScope.menuItems(
     today: LocalDate,
     pending: Map<UUID, Int?>,
     vm: MenuViewModel,
-    onOpenMeal: (UUID) -> Unit
+    onOpenMeal: (UUID) -> Unit,
+    onReport: (ReportTarget) -> Unit
 ) {
     menus.forEach { menu ->
         item(key = "menu-${menu.id}") {
@@ -172,7 +190,8 @@ private fun LazyListScope.menuItems(
                 myRating = if (pending.containsKey(meal.id)) pending[meal.id] else meal.myRating,
                 ratingEnabled = !menu.menuDate.isAfter(today),
                 onRate = { vm.rate(meal, it) },
-                onOpen = { onOpenMeal(meal.id) }
+                onOpen = { onOpenMeal(meal.id) },
+                onReport = onReport
             )
         }
     }

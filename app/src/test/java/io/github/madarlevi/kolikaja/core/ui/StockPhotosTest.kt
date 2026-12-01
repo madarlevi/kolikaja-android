@@ -4,6 +4,7 @@
 package io.github.madarlevi.kolikaja.core.ui
 
 import io.github.madarlevi.kolikaja.api.models.PhotoRef
+import io.github.madarlevi.kolikaja.api.models.PhotoReview
 import io.github.madarlevi.kolikaja.api.models.PhotoUrls
 import io.github.madarlevi.kolikaja.api.models.StockPhoto
 import org.junit.Assert.assertEquals
@@ -105,7 +106,7 @@ class StockPhotosTest {
 
     @Test
     fun coverWinsOverStock() {
-        val cover = PhotoRef(UUID.randomUUID(), 800, 600, PhotoUrls("/t", "/m", "/l"))
+        val cover = PhotoRef(UUID.randomUUID(), 800, 600, PhotoUrls("/t", "/m", "/l"), PhotoReview(PhotoReview.State.APPROVED, 3, 1, null))
         assertEquals(MealPhotoChoice.User(cover), choosePhoto(cover, stock()))
         assertEquals(MealPhotoChoice.User(cover), choosePhoto(cover, null))
     }

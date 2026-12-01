@@ -24,7 +24,7 @@ interface ModerationApi {
     /**
      * POST dormitories/{dormitoryId}/reports
      * Report a comment, photo or user
-     * The target must belong to this dormitory (a reported user must be an active member). One open report per reporter and target (&#x60;409 already_reported&#x60;). Users cannot report themselves or their own content. Reports whose subject is a dormitory administrator are escalated to the global administrators automatically. The reporter&#39;s identity is visible only to the people who handle the report. 
+     * A report notifies the dormitory&#39;s moderators and administrators (&#x60;moderation.report_created&#x60;). Members can report user photos and the internet photo of a meal (&#x60;stock_photo&#x60;, &#x60;target_id&#x60; &#x3D; meal id) everywhere they are shown (docs/DECISIONS.md T-71). The target must belong to this dormitory (a reported user must be an active member). One open report per reporter and target (&#x60;409 already_reported&#x60;). Users cannot report themselves or their own content. Reports whose subject is a dormitory administrator are escalated to the global administrators automatically. The reporter&#39;s identity is visible only to the people who handle the report. 
      * Responses:
      *  - 201: Report filed.
      *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 

@@ -10,6 +10,8 @@ import io.github.madarlevi.kolikaja.api.apis.MealsApi
 import io.github.madarlevi.kolikaja.api.apis.MembersApi
 import io.github.madarlevi.kolikaja.api.apis.MenusApi
 import io.github.madarlevi.kolikaja.api.apis.MetaApi
+import io.github.madarlevi.kolikaja.api.apis.ModerationApi
+import io.github.madarlevi.kolikaja.api.apis.PhotosApi
 import io.github.madarlevi.kolikaja.api.infrastructure.ApiClient
 import io.github.madarlevi.kolikaja.api.models.NativeRefreshRequest
 import io.github.madarlevi.kolikaja.core.auth.RefreshOutcome
@@ -19,8 +21,6 @@ import io.github.madarlevi.kolikaja.core.auth.TokenRefresher
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Dispatcher
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -35,7 +35,9 @@ class ApiServices(
     val dormitories: DormitoriesApi,
     val members: MembersApi,
     val menus: MenusApi,
-    val meals: MealsApi
+    val meals: MealsApi,
+    val photos: PhotosApi,
+    val moderation: ModerationApi
 )
 
 /**
@@ -68,12 +70,12 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
     /** Services that send the stored access token and refresh it once on 401. */
     fun services(serverUrl: String): ApiServices {
         cached?.let { (url, services) -> if (url == serverUrl) return services }
-        val authed = base.newBuilder()
-            .addInterceptor(BearerInterceptor(sessionManager))
-            .authenticator(RefreshAuthenticator(sessionManager))
+        val authed = authedBuilder(base)
         val plain = unauthenticated.newBuilder()
         val authedClient = ApiClient(apiBaseUrl(serverUrl), authed)
         val plainClient = ApiClient(apiBaseUrl(serverUrl), plain)
+        // Uploads get a longer call timeout than the 30 s of ordinary calls (slow mobile connections).
+        val uploadClient = ApiClient(apiBaseUrl(serverUrl), authedBuilder(base).callTimeout(UPLOAD_CALL_SECONDS, TimeUnit.SECONDS))
         val services = ApiServices(
             auth = plainClient.createService(AuthApi::class.java),
             meta = plainClient.createService(MetaApi::class.java),
@@ -81,10 +83,29 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
             dormitories = authedClient.createService(DormitoriesApi::class.java),
             members = authedClient.createService(MembersApi::class.java),
             menus = authedClient.createService(MenusApi::class.java),
-            meals = authedClient.createService(MealsApi::class.java)
+            meals = authedClient.createService(MealsApi::class.java),
+            photos = uploadClient.createService(PhotosApi::class.java),
+            moderation = authedClient.createService(ModerationApi::class.java)
         )
         cached = serverUrl to services
         return services
+    }
+
+    /**
+     * Client for user photo images (Coil). Same token rules as the API (origin check, refresh on 401),
+     * but its own dispatcher so a page of images can neither starve nor be starved by API calls.
+     */
+    fun imageClient(): OkHttpClient = authedBuilder(base).dispatcher(Dispatcher()).build()
+
+    private fun authedBuilder(from: OkHttpClient): OkHttpClient.Builder = from.newBuilder()
+        .addInterceptor(OriginBearerInterceptor(::credentials))
+        .authenticator(RefreshAuthenticator(sessionManager))
+
+    private fun credentials(): Credentials? {
+        val state = sessionManager.state.value
+        val token = state.session?.accessToken
+        val url = state.serverUrl
+        return if (token != null && url != null) Credentials(url, token) else null
     }
 
     /** Auth API without stored credentials (meta, login, register, refresh). */
@@ -107,20 +128,7 @@ class ApiFactory(private val sessionManager: SessionManager, private val userAge
         const val CONNECT_SECONDS = 10L
         const val READ_SECONDS = 20L
         const val CALL_SECONDS = 30L
-    }
-}
-
-/** Adds the access token, but only to requests for the saved server's host. */
-private class BearerInterceptor(private val sessionManager: SessionManager) : Interceptor {
-    override fun intercept(chain: Interceptor.Chain): Response {
-        val request = chain.request()
-        val state = sessionManager.state.value
-        val token = state.session?.accessToken
-        val serverHost = state.serverUrl?.toHttpUrlOrNull()?.host
-        if (token == null || request.header("Authorization") != null || request.url.host != serverHost) {
-            return chain.proceed(request)
-        }
-        return chain.proceed(request.newBuilder().header("Authorization", "Bearer $token").build())
+        const val UPLOAD_CALL_SECONDS = 120L
     }
 }
 

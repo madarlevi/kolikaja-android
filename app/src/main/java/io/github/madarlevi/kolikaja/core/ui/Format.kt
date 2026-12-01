@@ -75,9 +75,26 @@ fun ApiError.messageRes(): Int = when {
         "setup_required" -> R.string.auth_setup_required
         "invitation_required" -> R.string.dormitories_invitation_required
         "validation_failed" -> R.string.error_validation
-        else -> R.string.error_generic
+        "feature_disabled" -> R.string.error_feature_disabled
+        "photo_upload_blocked" -> R.string.error_photo_upload_blocked
+        "payload_too_large" -> R.string.error_photo_too_large
+        "unsupported_media_type" -> R.string.error_photo_unsupported
+        "image_rejected" -> R.string.error_image_rejected
+        "already_reported" -> R.string.report_already_reported
+        else -> statusMessageRes(status)
     }
 }
+
+/** A reverse proxy can refuse an upload before the API answers, without the error envelope. */
+@StringRes
+private fun statusMessageRes(status: Int): Int = when (status) {
+    HTTP_PAYLOAD_TOO_LARGE -> R.string.error_photo_too_large
+    HTTP_UNSUPPORTED_MEDIA_TYPE -> R.string.error_photo_unsupported
+    else -> R.string.error_generic
+}
+
+private const val HTTP_PAYLOAD_TOO_LARGE = 413
+private const val HTTP_UNSUPPORTED_MEDIA_TYPE = 415
 
 /** Message for a field reason of a 422 response, or null for no message. */
 @StringRes

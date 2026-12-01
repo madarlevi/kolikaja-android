@@ -29,7 +29,9 @@ import kotlinx.serialization.Serializable
 
 
 /**
- * Values: COMMENT,PHOTO,USER
+ * `stock_photo` reports the internet photo shown for a meal (`target_id` = the meal's id): moderators can then choose another photo or turn it off for that dish. 
+ *
+ * Values: COMMENT,PHOTO,STOCK_PHOTO,USER
  */
 @Serializable
 enum class ReportTargetType(val value: kotlin.String) {
@@ -39,6 +41,9 @@ enum class ReportTargetType(val value: kotlin.String) {
 
     @SerialName(value = "photo")
     PHOTO("photo"),
+
+    @SerialName(value = "stock_photo")
+    STOCK_PHOTO("stock_photo"),
 
     @SerialName(value = "user")
     USER("user");

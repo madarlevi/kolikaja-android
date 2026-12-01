@@ -24,6 +24,7 @@
 package io.github.madarlevi.kolikaja.api.models
 
 import io.github.madarlevi.kolikaja.api.models.ContentPermissions
+import io.github.madarlevi.kolikaja.api.models.PhotoReview
 import io.github.madarlevi.kolikaja.api.models.PhotoUrls
 import io.github.madarlevi.kolikaja.api.models.UserRef
 
@@ -45,6 +46,7 @@ import kotlinx.serialization.encoding.Encoder
  * @param urls
  * @param createdAt RFC 3339 timestamp in UTC.
  * @param permissions
+ * @param review
  */
 @Serializable
 
@@ -78,7 +80,10 @@ data class Photo (
     val createdAt: java.time.OffsetDateTime,
 
     @SerialName(value = "permissions")
-    val permissions: ContentPermissions
+    val permissions: ContentPermissions,
+
+    @SerialName(value = "review")
+    val review: PhotoReview
 
 ) {
 

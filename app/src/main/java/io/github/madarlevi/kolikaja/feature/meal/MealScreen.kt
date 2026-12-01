@@ -30,6 +30,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,6 +43,9 @@ import io.github.madarlevi.kolikaja.R
 import io.github.madarlevi.kolikaja.api.models.MealDetail
 import io.github.madarlevi.kolikaja.api.models.MealStats
 import io.github.madarlevi.kolikaja.api.models.RecommendationValue
+import io.github.madarlevi.kolikaja.core.report.ReportHost
+import io.github.madarlevi.kolikaja.core.report.ReportTarget
+import io.github.madarlevi.kolikaja.core.report.rememberReportState
 import io.github.madarlevi.kolikaja.core.ui.ErrorState
 import io.github.madarlevi.kolikaja.core.ui.Loadable
 import io.github.madarlevi.kolikaja.core.ui.LoadingState
@@ -54,6 +58,7 @@ import io.github.madarlevi.kolikaja.core.ui.formatAverage
 import io.github.madarlevi.kolikaja.core.ui.messageRes
 import io.github.madarlevi.kolikaja.core.ui.statsLine
 import io.github.madarlevi.kolikaja.core.ui.theme.LocalKoliKajaColors
+import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.util.UUID
 
@@ -64,7 +69,18 @@ fun MealScreen(dormitoryId: String, mealId: String, onBack: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
-    LaunchedEffect(vm) { vm.errors.collect { snackbar.showSnackbar(context.getString(it.messageRes())) } }
+    val scope = rememberCoroutineScope()
+    val report = rememberReportState()
+    LaunchedEffect(vm) {
+        vm.events.collect { event ->
+            val message = when (event) {
+                is MealEvent.Failed -> event.error.messageRes()
+                MealEvent.PhotoUploaded -> R.string.photo_uploaded
+                MealEvent.PhotoUnreadable -> R.string.photo_unreadable
+            }
+            snackbar.showSnackbar(context.getString(message))
+        }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -77,19 +93,27 @@ fun MealScreen(dormitoryId: String, mealId: String, onBack: () -> Unit) {
         when (val s = state) {
             Loadable.Loading -> LoadingState(Modifier.padding(padding))
             is Loadable.Failed -> ErrorState(s.error, vm::load, Modifier.padding(padding))
-            is Loadable.Ready -> MealContent(s.value, vm, Modifier.padding(padding))
+            is Loadable.Ready -> {
+                MealContent(s.value, vm, report::open, Modifier.padding(padding)) {
+                    scope.launch { snackbar.showSnackbar(context.getString(R.string.photo_no_camera)) }
+                }
+            }
         }
     }
+    ReportHost(report, UUID.fromString(dormitoryId), snackbar)
 }
 
 @Composable
-private fun MealContent(meal: MealDetail, vm: MealViewModel, modifier: Modifier) {
+private fun MealContent(meal: MealDetail, vm: MealViewModel, onReport: (ReportTarget) -> Unit, modifier: Modifier, onNoCamera: () -> Unit) {
     val muted = LocalKoliKajaColors.current.textMuted
+    val gallery by vm.gallery.collectAsStateWithLifecycle()
+    val upload by vm.upload.collectAsStateWithLifecycle()
+    val voting by vm.voting.collectAsStateWithLifecycle()
     Column(
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        MealPhoto(meal.name, choosePhoto(meal.coverPhoto, meal.stockPhoto), Modifier.clip(RoundedCornerShape(12.dp)))
+        MealPhoto(meal.name, meal.id, choosePhoto(meal.coverPhoto, meal.stockPhoto), onReport, Modifier.clip(RoundedCornerShape(12.dp)))
         meal.category?.let { Text(it.name.uppercase(), color = muted, style = MaterialTheme.typography.labelMedium) }
         Text(meal.name, style = MaterialTheme.typography.headlineSmall)
         meal.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
@@ -127,6 +151,8 @@ private fun MealContent(meal: MealDetail, vm: MealViewModel, modifier: Modifier)
             }
         }
         Statistics(meal.stats)
+        if (meal.ratingOpen) PhotoUploadSection(upload, vm::uploadPhoto, onNoCamera)
+        PhotoGallery(gallery, vm.currentUserId, voting, vm::vote, onReport, vm::loadMorePhotos, vm::loadPhotos)
     }
 }
 

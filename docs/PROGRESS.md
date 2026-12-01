@@ -96,6 +96,15 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 - [x] Unit tests `StockPhotosTest` (URL guards, colour, cover -> stock -> none). Strings in `values` and `values-hu`. Version 0.4.0 (versionCode 400), fastlane changelog 400 and privacy text, `THIRD_PARTY_LICENSES.md`.
 - Not done: user photos (`cover_photo`, need the auth header) are skipped with `TODO(Round 2)`; no UI for the dormitory or instance settings (`stock_photos_enabled`, `stock_photos_available`); no on-device check (no emulator here). Build, lint and tests: see the verification log (CI run URL).
 
+## User photos, v0.5.0 (2026-12-01, A-18)
+- [x] Contract v0.5.0 pinned from the draft (`api-version.txt`, `api-contract.sha256`; to be verified against the real release asset), client regenerated.
+- [x] Show: user cover on cards and meal screen (badge "Felhasználói fotó"), authenticated Coil loader (`core/network/UserPhotoImageLoader.kt`, `OriginBearerInterceptor.kt`), gallery with author, review chip and votes (`feature/meal/MealPhotos.kt`).
+- [x] Upload: photo picker and camera (FileProvider), `core/photo/` (orientation, downscale to 2048 px, JPEG 85, progress body), error messages.
+- [x] Report: `core/report/` (target mapping, bottom sheet, flag button) on every photo shown.
+- [x] Tests: `ImageGeometryTest`, `OriginBearerInterceptorTest`, `ReportTargetTest`, `UserPhotosTest`; `StockPhotosTest` adapted to the new `PhotoRef.review`.
+- [x] Strings in `values` and `values-hu`, fastlane changelog 500 (en-US, hu-HU), store privacy text, `THIRD_PARTY_LICENSES.md` (exifinterface).
+- **Not verified:** no Gradle, no Android SDK locally, so ktlint, detekt, lint, unit tests and the build have not run; CI run URL to be recorded here. Not run on a device or emulator (picker, camera, bitmap handling, bottom sheet untested at runtime). The Bitmap code of `ImagePreparer.kt` has no unit test (it needs Android); its geometry is tested in `ImageGeometryTest`.
+
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).
