@@ -79,10 +79,15 @@ class StockPhotosTest {
     }
 
     @Test
-    fun badLinksBecomePlainText() {
-        val view = stock(author = "https://evil.com/@jane", page = "javascript:alert(1)", color = "nope").toView()!!
-        assertNull(view.authorUrl)
-        assertNull(view.photoUrl)
+    fun badCreditLinksMeanNoPhoto() {
+        // Unsplash requires linked credit, so a photo without valid links is not shown at all.
+        assertNull(stock(author = "https://evil.com/@jane").toView())
+        assertNull(stock(page = "javascript:alert(1)").toView())
+    }
+
+    @Test
+    fun badColourIsIgnored() {
+        val view = stock(color = "nope").toView()!!
         assertNull(view.colorArgb)
         assertEquals("Jane Doe", view.authorName)
     }
