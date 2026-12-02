@@ -107,6 +107,8 @@
     <string name="photo_badge_internet">Internet photo</string>
     <string name="photo_badge_user">User photo</string>
     <string name="photo_credit_prefix">Photo: </string>
+    <string name="unsplash_credit_prefix">"Photo by "</string>
+    <string name="unsplash_credit_separator">" on "</string>
     <string name="meal_title">Meal</string>
     <string name="meal_distribution">How others rated it</string>
     <string name="meal_trusted_average">Trusted reviewers: %1$s</string>
@@ -231,6 +233,7 @@
     <string name="cover_search">Search</string>
     <string name="cover_search_button">Search photos</string>
     <string name="cover_no_results">No photos found.</string>
+    <string name="cover_source_budget">The hourly search allowance of %1$s is used up. Choose another source or try again later.</string>
     <string name="cover_choose">Choose</string>
     <string name="admin_title">Admin panel</string>
     <string name="admin_settings">Dormitory settings</string>

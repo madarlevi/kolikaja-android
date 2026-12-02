@@ -50,6 +50,7 @@ import coil3.ImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import io.github.madarlevi.kolikaja.R
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSource
 import io.github.madarlevi.kolikaja.core.report.ReportFlagButton
 import io.github.madarlevi.kolikaja.core.report.ReportTarget
 import io.github.madarlevi.kolikaja.core.report.reportTargetFor
@@ -169,7 +170,10 @@ private fun creditText(photo: StockPhotoView): AnnotatedString = creditText(phot
 internal fun creditText(credit: StockCredit): AnnotatedString {
     val handler = LocalUriHandler.current
     val styles = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
-    val prefix = stringResource(R.string.photo_credit_prefix)
+    // Unsplash asks for exactly "Photo by <author> on Unsplash" (API guidelines, kolikaja T-76).
+    val unsplash = credit.source == StockPhotoSource.UNSPLASH
+    val prefix = stringResource(if (unsplash) R.string.unsplash_credit_prefix else R.string.photo_credit_prefix)
+    val separator = if (unsplash) stringResource(R.string.unsplash_credit_separator) else " / "
     fun link(url: String) = LinkAnnotation.Clickable("credit", styles) { openExternalLink(handler, url, allowHttp = false) }
 
     fun AnnotatedString.Builder.part(text: String, url: String?) {
@@ -178,7 +182,7 @@ internal fun creditText(credit: StockCredit): AnnotatedString {
     return buildAnnotatedString {
         append(prefix)
         part(credit.authorName, credit.authorUrl)
-        append(" / ")
+        append(separator)
         part(credit.source.displayName(), credit.photoUrl)
         if (credit.licenseName.isNotBlank()) {
             append(" · ")
@@ -207,10 +211,13 @@ private fun FullCredit(photo: StockPhotoView) {
     val handler = LocalUriHandler.current
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val credit = photo.credit
+    val unsplash = credit.source == StockPhotoSource.UNSPLASH
+    val prefix = stringResource(if (unsplash) R.string.unsplash_credit_prefix else R.string.photo_credit_prefix)
+    val separator = if (unsplash) stringResource(R.string.unsplash_credit_separator).trim() else "/"
     FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.photo_credit_prefix), color = muted, style = MaterialTheme.typography.bodySmall)
+        Text(prefix, color = muted, style = MaterialTheme.typography.bodySmall)
         CreditLink(credit.authorName, credit.authorUrl, handler)
-        Text("/", color = muted, style = MaterialTheme.typography.bodySmall)
+        Text(separator, color = muted, style = MaterialTheme.typography.bodySmall)
         CreditLink(credit.source.displayName(), credit.photoUrl, handler)
         if (credit.licenseName.isNotBlank()) {
             Text("·", color = muted, style = MaterialTheme.typography.bodySmall)

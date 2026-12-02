@@ -153,7 +153,8 @@ private fun UserPhotoRow(photo: Photo, busy: Boolean, onUse: () -> Unit) {
 }
 
 private fun LazyListScope.internetItems(state: PickerState, meal: MealDetail, vm: CoverPickerViewModel) {
-    if (state.sources.isEmpty() || state.source == null) {
+    val source = state.source
+    if (state.sources.isEmpty() || source == null) {
         item { Text(stringResource(R.string.cover_internet_off), color = LocalKoliKajaColors.current.textMuted) }
         return
     }
@@ -161,7 +162,15 @@ private fun LazyListScope.internetItems(state: PickerState, meal: MealDetail, vm
     when (val results = state.results) {
         null -> Unit
         Loadable.Loading -> item { Text(stringResource(R.string.loading)) }
-        is Loadable.Failed -> item { Text(stringResource(results.error.messageRes()), color = MaterialTheme.colorScheme.error) }
+        is Loadable.Failed -> item {
+            // 429: the source's hourly search allowance is used up; another source still works (kolikaja T-76).
+            val text = if (results.error.status == HTTP_TOO_MANY_REQUESTS) {
+                stringResource(R.string.cover_source_budget, source.displayName())
+            } else {
+                stringResource(results.error.messageRes())
+            }
+            Text(text, color = MaterialTheme.colorScheme.error)
+        }
         is Loadable.Ready -> {
             if (results.value.isEmpty()) item { Text(stringResource(R.string.cover_no_results)) }
             items(results.value, key = { "${it.source}-${it.sourceId}" }) { candidate ->
@@ -230,3 +239,5 @@ private fun Thumb(model: String, loader: ImageLoader, description: String) {
 }
 
 private const val SEARCH_MAX = 200
+
+private const val HTTP_TOO_MANY_REQUESTS = 429
