@@ -42,10 +42,10 @@ import kotlinx.serialization.encoding.Encoder
  * @param width
  * @param height
  * @param color Dominant colour, usable as the background while loading.
- * @param authorName
+ * @param authorName Plain text (the server strips markup, control and format characters); never render it as HTML.
  * @param authorUrl The author's page at the source, or the photo's page when the source has none.
  * @param photoUrl The photo's page at the source (Unsplash links carry the referral parameters).
- * @param licenseName For example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\".
+ * @param licenseName Plain text, for example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\".
  * @param licenseUrl
  * @param sourceId The photo's identifier at its source (Wikimedia Commons uses the page id).
  * @param unsplashId
@@ -75,6 +75,7 @@ data class StockPhotoCandidate (
     @SerialName(value = "color")
     val color: kotlin.String?,
 
+    /* Plain text (the server strips markup, control and format characters); never render it as HTML. */
     @SerialName(value = "author_name")
     val authorName: kotlin.String,
 
@@ -86,7 +87,7 @@ data class StockPhotoCandidate (
     @Contextual @SerialName(value = "photo_url")
     val photoUrl: java.net.URI,
 
-    /* For example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\". */
+    /* Plain text, for example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\". */
     @SerialName(value = "license_name")
     val licenseName: kotlin.String,
 

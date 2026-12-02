@@ -154,7 +154,7 @@ interface MenusApi {
     /**
      * GET dormitories/{dormitoryId}/stock-photos/preview
      * Preview of a search result
-     * Serves the preview of a &#x60;searchStockPhotos&#x60; candidate from a source other than Unsplash: the server fetches the source&#39;s thumbnail (only from the source&#39;s own image hosts), re-encodes it without metadata and returns it, so the moderator&#39;s browser never contacts the source and the page needs no extra image hosts. The parameters come from &#x60;StockPhotoCandidate.thumb_url&#x60; and are signed by the server (&#x60;404&#x60; when the signature is wrong or older than an hour). 
+     * Serves the preview of a &#x60;searchStockPhotos&#x60; candidate from a source other than Unsplash: the server fetches the source&#39;s thumbnail (only from the source&#39;s own image hosts), re-encodes it without metadata and returns it, so the moderator&#39;s browser never contacts the source and the page needs no extra image hosts. The parameters come from &#x60;StockPhotoCandidate.thumb_url&#x60; and are signed by the server (&#x60;404&#x60; when the signature is wrong or older than an hour). Previews are cached by the server for an hour; downloads count against the source&#39;s request budget (&#x60;429&#x60; when used up). The signing key lives in memory: a restart invalidates links. 
      * Responses:
      *  - 200: JPEG image re-encoded by the server without metadata.
      *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 

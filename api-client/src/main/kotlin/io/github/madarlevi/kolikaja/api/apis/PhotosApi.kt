@@ -251,7 +251,7 @@ interface PhotosApi {
     /**
      * PUT dormitories/{dormitoryId}/meals/{mealId}/cover
      * Choose the cover of a meal
-     * &#x60;auto&#x60;: the community review chooses (docs/DECISIONS.md T-71). &#x60;photo&#x60;: always show the user photo &#x60;photo_id&#x60; (a ready photo of this meal) to everyone, whatever its review state. &#x60;none&#x60;: show no cover at all, not even an internet photo. A pinned photo that is later removed falls back to &#x60;auto&#x60;. 
+     * &#x60;auto&#x60;: the community review chooses (docs/DECISIONS.md T-71). &#x60;photo&#x60;: always show the user photo &#x60;photo_id&#x60; (a ready photo of this meal, approved or still in trial) to every member; API keys see it only once it is approved. A declined photo cannot be pinned (&#x60;422&#x60;, field &#x60;photo_id&#x60;, &#x60;not_allowed&#x60;); &#x60;photo_id&#x60; is refused with the other modes. &#x60;none&#x60;: show no cover at all, not even an internet photo. A pinned photo that is later removed or declined falls back to &#x60;auto&#x60; (and &#x60;cover_mode&#x60; reads &#x60;auto&#x60;). 
      * Responses:
      *  - 200: The meal with its new cover.
      *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
