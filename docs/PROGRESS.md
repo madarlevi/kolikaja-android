@@ -124,7 +124,8 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
   "<author> / <source> · <licence>".
 - [x] Photo picker: a 429 from the search names the source whose hourly allowance is used up and suggests another one.
 - [x] Version 0.6.1 (versionCode 601), fastlane changelogs 601.
-- **Not verified locally** (no Gradle here): ktlint, detekt, unit tests and the build run in CI; not run on a device.
+- [x] PR #12, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46957152100: PASS (ktlint, detekt, unit tests, assembleDebug, assembleRelease). Release v0.6.1, run https://github.com/madarlevi/kolikaja-android/actions/runs/46958801142: signed `kolikaja-v0.6.1.apk`, v2 signer certificate SHA-256 `ca86a9ff…1f89` (the release keystore).
+- **Not verified:** not run on a device.
 
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
@@ -143,3 +144,4 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 | 2026-11-30 | v0.3.0 + F-Droid preparation, PR #3, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46473558617 | PASS: contract v0.3.0 checksum + client regeneration diff, gitleaks, actionlint, ktlint, detekt, unit tests, assembleDebug, assembleRelease. On-device check against a fresh server: not done (no emulator here). |
 | 2026-11-30 | Internet photos 0.4.0, PR #6, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46526897641 | PASS: contract check, gitleaks, actionlint, ktlint, detekt, unit tests, assembleDebug, assembleRelease (Coil 3.4.0). First attempt (run 46526222682, Coil 3.6.3) FAILED: needs compileSdk 37 and Compose 1.12 (AGP 9.1+), and detekt MagicNumber. Not run on a device or emulator. |
 | 2026-12-02 | Round 3, PR #10, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46950770224; release v0.6.0 https://github.com/madarlevi/kolikaja-android/actions/runs/46951788903 | PASS: contract v0.6.0, gitleaks, actionlint, ktlint, detekt, unit tests, assembleDebug, assembleRelease; signed APK on Releases (v2 signature, release certificate). The first run (46948926404) failed on detekt/ktlint style only. Not run on a device or emulator. |
+| 2026-12-02 | 0.6.1, PR #12, CI run https://github.com/madarlevi/kolikaja-android/actions/runs/46957152100; release https://github.com/madarlevi/kolikaja-android/actions/runs/46958801142 | PASS: ktlint, detekt, unit tests, assembleDebug, assembleRelease; signed APK on Releases (release certificate). Not run on a device. |
