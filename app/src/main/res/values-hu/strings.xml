@@ -98,6 +98,8 @@
     <string name="photo_badge_internet">Internetes fotó</string>
     <string name="photo_badge_user">Felhasználói fotó</string>
     <string name="photo_credit_prefix">Fotó: </string>
+    <string name="unsplash_credit_prefix">"Fotó: "</string>
+    <string name="unsplash_credit_separator">" – "</string>
     <string name="meal_title">Étel</string>
     <string name="meal_distribution">Így értékelték mások</string>
     <string name="meal_trusted_average">Megbízható értékelők: %1$s</string>
@@ -219,6 +221,7 @@
     <string name="cover_search">Keresés</string>
     <string name="cover_search_button">Fotók keresése</string>
     <string name="cover_no_results">Nincs találat.</string>
+    <string name="cover_source_budget">A(z) %1$s keresési kerete erre az órára elfogyott. Válassz másik forrást, vagy próbáld újra később.</string>
     <string name="cover_choose">Kiválaszt</string>
     <string name="admin_title">Adminisztráció</string>
     <string name="admin_settings">Kollégium beállításai</string>

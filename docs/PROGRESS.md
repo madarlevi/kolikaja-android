@@ -118,6 +118,14 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 - [x] Release v0.6.0 (tag on d74c6b8), run https://github.com/madarlevi/kolikaja-android/actions/runs/46951788903: signed `kolikaja-v0.6.0.apk` and its `.sha256` on GitHub Releases; apksigner: v2 signer certificate SHA-256 `ca86a9fff267de3552e0c83b8a89d534c619da1c05839ee9e6869c6cdea91f89` (the release keystore); the checksum was checked after download.
 - **Not verified:** not run on a device or emulator (no Android SDK here): swipe gesture, date picker, bottom-sheet picker, thumbnails of server-served internet photos, admin screens against the live 0.6 server.
 
+## Unsplash credit and clearer limits, v0.6.1 (2026-12-02)
+- [x] Unsplash photos are credited as "Photo by <name> on Unsplash" (Hungarian "Fotó: <név> – Unsplash"), both linked, as
+  Unsplash's API guidelines ask (needed for its production rate limit; kolikaja T-76). Other sources keep
+  "<author> / <source> · <licence>".
+- [x] Photo picker: a 429 from the search names the source whose hourly allowance is used up and suggests another one.
+- [x] Version 0.6.1 (versionCode 601), fastlane changelogs 601.
+- **Not verified locally** (no Gradle here): ktlint, detekt, unit tests and the build run in CI; not run on a device.
+
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).

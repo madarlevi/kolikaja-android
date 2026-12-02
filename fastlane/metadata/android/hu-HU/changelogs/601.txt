@@ -1,0 +1,3 @@
+Fotók forrásmegjelölése és érthetőbb korlátok (0.6.1):
+- Az Unsplash-fotók forrásmegjelölése: „Fotó: <név> – Unsplash”
+- Ha egy fotóforrás óránkénti keresési kerete elfogy, a fotóválasztó megmondja, melyik forrásé, így másikat választhatsz
