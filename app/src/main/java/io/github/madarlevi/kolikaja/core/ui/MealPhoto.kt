@@ -162,10 +162,13 @@ fun PhotoBadge(label: String, modifier: Modifier = Modifier, showGlobe: Boolean 
 
 /** "Photo: Author / Source · Licence" as one text; author, source and licence are links when their URLs are valid. */
 @Composable
-private fun creditText(photo: StockPhotoView): AnnotatedString {
+private fun creditText(photo: StockPhotoView): AnnotatedString = creditText(photo.credit)
+
+/** The same credit line for any credit, for example a search result in the photo picker. */
+@Composable
+internal fun creditText(credit: StockCredit): AnnotatedString {
     val handler = LocalUriHandler.current
     val styles = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
-    val credit = photo.credit
     val prefix = stringResource(R.string.photo_credit_prefix)
     fun link(url: String) = LinkAnnotation.Clickable("credit", styles) { openExternalLink(handler, url, allowHttp = false) }
 

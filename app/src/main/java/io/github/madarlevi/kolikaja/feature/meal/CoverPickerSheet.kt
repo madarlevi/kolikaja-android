@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.ImageLoader
@@ -52,7 +53,7 @@ import io.github.madarlevi.kolikaja.core.ui.Loadable
 import io.github.madarlevi.kolikaja.core.ui.StockPhotoView
 import io.github.madarlevi.kolikaja.core.ui.appContainer
 import io.github.madarlevi.kolikaja.core.ui.appViewModel
-import io.github.madarlevi.kolikaja.core.ui.creditPlainText
+import io.github.madarlevi.kolikaja.core.ui.creditText
 import io.github.madarlevi.kolikaja.core.ui.displayName
 import io.github.madarlevi.kolikaja.core.ui.messageRes
 import io.github.madarlevi.kolikaja.core.ui.resolvePhotoUrl
@@ -145,7 +146,7 @@ private fun UserPhotoRow(photo: Photo, busy: Boolean, onUse: () -> Unit) {
     val author = photo.author.displayName ?: stringResource(R.string.photo_author_deleted)
     PickerRow(
         image = { if (url != null) Thumb(url, container.photoImageLoader, author) },
-        text = stringResource(R.string.photo_by, author),
+        text = AnnotatedString(stringResource(R.string.photo_by, author)),
         busy = busy,
         onUse = onUse
     )
@@ -202,14 +203,14 @@ private fun CandidateRow(candidate: StockPhotoCandidate, busy: Boolean, onUse: (
     val loader = if (view.viaServer) container.photoImageLoader else container.stockImageLoader
     PickerRow(
         image = { Thumb(view.thumbUrl, loader, view.credit.authorName) },
-        text = creditPlainText(stringResource(R.string.photo_credit_prefix), view.credit),
+        text = creditText(view.credit),
         busy = busy,
         onUse = onUse
     )
 }
 
 @Composable
-private fun PickerRow(image: @Composable () -> Unit, text: String, busy: Boolean, onUse: () -> Unit) {
+private fun PickerRow(image: @Composable () -> Unit, text: AnnotatedString, busy: Boolean, onUse: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         image()
         Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))

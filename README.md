@@ -6,9 +6,10 @@
 Native Android client (Kotlin, Jetpack Compose, Material 3) of **KoliKaja**, the self-hostable,
 open-source food menu and community rating platform for dormitories.
 
-> **Status: MVP for testing (0.1.0).** Connect to a KoliKaja server, register or log in, pick or join a
-> dormitory, see today's and this week's menu, rate meals with one tap (1–5) and recommend them. Comments,
-> photos, invitations and notifications come later.
+> **Status: early version for testing.** Connect to a KoliKaja server, register or log in, join a dormitory,
+> browse the menu day by day (week strip and date picker), hide meals you do not eat, rate and recommend meals,
+> comment, upload and vote on photos, and report content. Moderators and admins get a photo picker and an admin
+> panel.
 
 ## Install
 **Signed APK (recommended):** download `kolikaja-vX.Y.Z.apk` from the
@@ -60,8 +61,7 @@ Copyright (C) 2026 madarlevi.
 
 This program is free software: you can redistribute it and/or modify it under the terms of the
 **GNU Affero General Public License, version 3** (`AGPL-3.0-only`), as published by the Free Software
-Foundation. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE) for details. Commercial use is
-permitted under the terms of the license.
+Foundation. It is distributed WITHOUT ANY WARRANTY; see [LICENSE](LICENSE) for details.
 
 The app contains third-party open-source components; see [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).
 Their licence texts are also shown in the app under "About and licences".
