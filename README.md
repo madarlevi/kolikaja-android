@@ -10,19 +10,24 @@ open-source food menu and community rating platform for dormitories.
 > dormitory, see today's and this week's menu, rate meals with one tap (1–5) and recommend them. Comments,
 > photos, invitations and notifications come later.
 
-## Try it (debug APK)
-1. Start a server: follow the quick start in
-   [madarlevi/kolikaja](https://github.com/madarlevi/kolikaja#quick-start-docker) (`docker compose up -d --build`),
-   then optionally load the demo dormitory with `docker compose exec api /app/admin demo-data --owner-email <you>`.
+## Install
+**Signed APK (recommended):** download `kolikaja-vX.Y.Z.apk` from the
+[latest release](https://github.com/madarlevi/kolikaja-android/releases/latest) and open it on the phone (allow
+installing from this source when Android asks). Later releases install over it and keep your login. Release builds
+need an `https://` server address, for example a KoliKaja server behind a TLS reverse proxy. Android 8.0 or newer.
+The SHA-256 fingerprint of the signing certificate is in [docs/DECISIONS.md](docs/DECISIONS.md) (A-19).
+
+**Debug APK (testing):**
+1. Start a server: follow the install section of
+   [madarlevi/kolikaja](https://github.com/madarlevi/kolikaja#install-docker).
 2. Download the APK: open the latest successful run of the
    [CI workflow](https://github.com/madarlevi/kolikaja-android/actions/workflows/ci.yml) and download the
    `kolikaja-debug-apk` artifact (a ZIP with the APK; you need to be signed in to GitHub).
 3. Install it (allow installing from this source when Android asks, or `adb install app-debug.apk`). The debug
-   build is installed as "KoliKaja" with the ID `io.github.madarlevi.kolikaja.debug` next to future releases.
+   build is installed as "KoliKaja" with the ID `io.github.madarlevi.kolikaja.debug` next to the release app.
 4. Enter the server address: `http://10.0.2.2:8080` in the Android emulator, or
-   `http://<computer's LAN IP>:8080` on a phone on the same Wi-Fi (start the server with
-   `HTTP_BIND=0.0.0.0 docker compose up -d`). Debug builds accept plain `http://` for such test servers;
-   release builds will require `https://`.
+   `http://<computer's LAN IP>:8080` on a phone on the same Wi-Fi. Debug builds accept plain `http://` for such
+   test servers; release builds require `https://`.
 
 ## F-Droid
 
