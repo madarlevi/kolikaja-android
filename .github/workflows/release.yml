@@ -66,8 +66,8 @@ jobs:
         env:
           TAG: ${{ github.ref_name }}
         run: |
-          apk="$(ls app/build/outputs/apk/release/*.apk | head -n 1)"
-          apksigner="$(ls -d "${ANDROID_HOME}"/build-tools/*/ | sort -V | tail -n 1)apksigner"
+          apk="$(find app/build/outputs/apk/release -maxdepth 1 -name '*.apk' | head -n 1)"
+          apksigner="$(find "${ANDROID_HOME}/build-tools" -mindepth 2 -maxdepth 2 -name apksigner | sort -V | tail -n 1)"
           "${apksigner}" verify --print-certs "${apk}" | grep -i "SHA-256"
           mkdir -p dist
           cp "${apk}" "dist/kolikaja-${TAG}.apk"
