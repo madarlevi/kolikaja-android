@@ -22,12 +22,27 @@ android {
         versionName = "0.5.0"
     }
 
+    // Release signing only when the release workflow provides the key (docs/DECISIONS.md A-19); every
+    // other build stays unsigned, so no key is needed to build or test the app.
+    val releaseKeystore = System.getenv("KOLIKAJA_KEYSTORE_FILE")
+    signingConfigs {
+        if (releaseKeystore != null) {
+            create("release") {
+                storeFile = file(releaseKeystore)
+                storePassword = System.getenv("KOLIKAJA_KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KOLIKAJA_KEY_ALIAS")
+                keyPassword = System.getenv("KOLIKAJA_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }
         release {
+            if (releaseKeystore != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
