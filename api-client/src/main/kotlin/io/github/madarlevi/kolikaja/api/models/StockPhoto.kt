@@ -23,6 +23,7 @@
 
 package io.github.madarlevi.kolikaja.api.models
 
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSource
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -33,32 +34,34 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 /**
- * Photo from Unsplash chosen for a dish name of the dormitory (docs/DECISIONS.md T-69). Unsplash's API terms apply: clients load the image directly from `image_url` / `thumb_url` (hotlinking, no copies), show the attribution \"Photo: <author_name> / Unsplash\" linking to `author_url` and `photo_url` wherever the image is shown (also on cards), and mark the image as an internet photo. When the image fails to load, clients show the placeholder. 
+ * Internet photo chosen for a dish name of the dormitory (docs/DECISIONS.md T-69, T-74). Wherever the image is shown (also on cards) clients mark it as an internet photo and show the credit \"<author_name> / <source name> · <license_name>\" with links to `author_url`, `photo_url` and, when not null, `license_url`. Unsplash photos are loaded directly from `https://images.unsplash.com/` (Unsplash's terms require hotlinking); every other source is served by this server under a same-origin relative path (`getStockImage`, login required like user photos). When the image fails to load, clients show the placeholder. 
  *
  * @param source
- * @param imageUrl About 1080 px wide. Clients load only `https://images.unsplash.com/` URLs.
+ * @param imageUrl About 1080 px wide. Either an Unsplash image URL or a same-origin path of `getStockImage`.
  * @param thumbUrl About 400 px wide.
  * @param width
  * @param height
  * @param color Dominant colour, usable as the background while loading.
- * @param authorName
- * @param authorUrl The photographer's Unsplash profile (with the referral parameters).
- * @param photoUrl The photo's page on Unsplash (with the referral parameters).
+ * @param authorName Plain text (the server strips markup, control and format characters); never render it as HTML.
+ * @param authorUrl The author's page at the source, or the photo's page when the source has none.
+ * @param photoUrl The photo's page at the source (Unsplash links carry the referral parameters).
+ * @param licenseName Plain text, for example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\".
+ * @param licenseUrl
  */
 @Serializable
 
 data class StockPhoto (
 
-    @SerialName(value = "source")
-    val source: StockPhoto.Source,
+    @Contextual @SerialName(value = "source")
+    val source: StockPhotoSource,
 
-    /* About 1080 px wide. Clients load only `https://images.unsplash.com/` URLs. */
-    @Contextual @SerialName(value = "image_url")
-    val imageUrl: java.net.URI,
+    /* About 1080 px wide. Either an Unsplash image URL or a same-origin path of `getStockImage`. */
+    @SerialName(value = "image_url")
+    val imageUrl: kotlin.String,
 
     /* About 400 px wide. */
-    @Contextual @SerialName(value = "thumb_url")
-    val thumbUrl: java.net.URI,
+    @SerialName(value = "thumb_url")
+    val thumbUrl: kotlin.String,
 
     @SerialName(value = "width")
     val width: kotlin.Int,
@@ -70,26 +73,27 @@ data class StockPhoto (
     @SerialName(value = "color")
     val color: kotlin.String?,
 
+    /* Plain text (the server strips markup, control and format characters); never render it as HTML. */
     @SerialName(value = "author_name")
     val authorName: kotlin.String,
 
-    /* The photographer's Unsplash profile (with the referral parameters). */
+    /* The author's page at the source, or the photo's page when the source has none. */
     @Contextual @SerialName(value = "author_url")
     val authorUrl: java.net.URI,
 
-    /* The photo's page on Unsplash (with the referral parameters). */
+    /* The photo's page at the source (Unsplash links carry the referral parameters). */
     @Contextual @SerialName(value = "photo_url")
-    val photoUrl: java.net.URI
+    val photoUrl: java.net.URI,
+
+    /* Plain text, for example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\". */
+    @SerialName(value = "license_name")
+    val licenseName: kotlin.String,
+
+    @Contextual @SerialName(value = "license_url")
+    val licenseUrl: java.net.URI?
 
 ) {
 
-    /**
-     * Values: UNSPLASH
-     */
-    @Serializable
-    enum class Source(val value: kotlin.String) {
-        @SerialName(value = "unsplash") UNSPLASH("unsplash");
-    }
 
 }
 

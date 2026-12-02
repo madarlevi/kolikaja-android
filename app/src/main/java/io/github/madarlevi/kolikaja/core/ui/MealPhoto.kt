@@ -8,6 +8,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -55,7 +57,6 @@ import java.util.UUID
 
 private const val PHOTO_ASPECT = 16f / 9f
 private const val SCRIM_ALPHA = 0.72f
-private const val UNSPLASH = "Unsplash"
 
 /**
  * The photo area of a meal: the user cover photo (badge "User photo") or the internet photo (badge,
@@ -100,7 +101,7 @@ fun MealPhoto(
             PhotoFrame(
                 model = if (compact) photo.thumbUrl else photo.imageUrl,
                 name = name,
-                loader = container.stockImageLoader,
+                loader = if (photo.viaServer) container.photoImageLoader else container.stockImageLoader,
                 badge = stringResource(R.string.photo_badge_internet),
                 showGlobe = true,
                 background = photo.colorArgb?.let { Color(it) } ?: MaterialTheme.colorScheme.surfaceVariant,
@@ -159,18 +160,30 @@ fun PhotoBadge(label: String, modifier: Modifier = Modifier, showGlobe: Boolean 
     }
 }
 
-/** "Photo: Author / Unsplash" as one text; the two names are links when their URLs are valid. */
+/** "Photo: Author / Source · Licence" as one text; author, source and licence are links when their URLs are valid. */
 @Composable
-private fun creditText(photo: StockPhotoView): AnnotatedString {
+private fun creditText(photo: StockPhotoView): AnnotatedString = creditText(photo.credit)
+
+/** The same credit line for any credit, for example a search result in the photo picker. */
+@Composable
+internal fun creditText(credit: StockCredit): AnnotatedString {
     val handler = LocalUriHandler.current
     val styles = TextLinkStyles(SpanStyle(color = MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline))
     val prefix = stringResource(R.string.photo_credit_prefix)
     fun link(url: String) = LinkAnnotation.Clickable("credit", styles) { openExternalLink(handler, url, allowHttp = false) }
+
+    fun AnnotatedString.Builder.part(text: String, url: String?) {
+        if (url != null) withLink(link(url)) { append(text) } else append(text)
+    }
     return buildAnnotatedString {
         append(prefix)
-        if (photo.authorUrl != null) withLink(link(photo.authorUrl)) { append(photo.authorName) } else append(photo.authorName)
+        part(credit.authorName, credit.authorUrl)
         append(" / ")
-        if (photo.photoUrl != null) withLink(link(photo.photoUrl)) { append(UNSPLASH) } else append(UNSPLASH)
+        part(credit.source.displayName(), credit.photoUrl)
+        if (credit.licenseName.isNotBlank()) {
+            append(" · ")
+            part(credit.licenseName, credit.licenseUrl)
+        }
     }
 }
 
@@ -187,16 +200,22 @@ private fun CompactCredit(photo: StockPhotoView) {
     )
 }
 
-/** Detail screen: the two links are buttons with 48 dp touch targets. */
+/** Detail screen: the links are buttons with 48 dp touch targets. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FullCredit(photo: StockPhotoView) {
     val handler = LocalUriHandler.current
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    val credit = photo.credit
+    FlowRow(Modifier.fillMaxWidth(), itemVerticalAlignment = Alignment.CenterVertically) {
         Text(stringResource(R.string.photo_credit_prefix), color = muted, style = MaterialTheme.typography.bodySmall)
-        CreditLink(photo.authorName, photo.authorUrl, handler, Modifier.weight(1f, fill = false))
+        CreditLink(credit.authorName, credit.authorUrl, handler)
         Text("/", color = muted, style = MaterialTheme.typography.bodySmall)
-        CreditLink(UNSPLASH, photo.photoUrl, handler)
+        CreditLink(credit.source.displayName(), credit.photoUrl, handler)
+        if (credit.licenseName.isNotBlank()) {
+            Text("·", color = muted, style = MaterialTheme.typography.bodySmall)
+            CreditLink(credit.licenseName, credit.licenseUrl, handler)
+        }
     }
 }
 

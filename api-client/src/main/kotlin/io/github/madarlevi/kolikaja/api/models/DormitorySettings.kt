@@ -23,6 +23,7 @@
 
 package io.github.madarlevi.kolikaja.api.models
 
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSource
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -30,8 +31,10 @@ import kotlinx.serialization.Contextual
 
 /**
  * @param commentsEnabled
- * @param photosEnabled
- * @param stockPhotosEnabled Show Unsplash photos for dishes without a user photo (default true). Effective only when the instance offers them (`InstanceMeta.stock_photos_available`). 
+ * @param photosEnabled Off hides every photo of the dormitory (user and internet photos) and refuses uploads.
+ * @param userPhotoUploadsEnabled Members may upload meal photos (default true). Existing photos stay visible when off.
+ * @param stockPhotosEnabled Show internet photos for dishes without a user photo (default true). Effective only when the instance offers at least one source (`InstanceMeta.stock_photos_available`). 
+ * @param stockPhotoSources Enabled internet photo sources in priority order (default: every source the instance offers). Sources the instance does not offer are ignored. 
  * @param ratingWindowDays Days after the menu date during which meals can be rated; null = no limit.
  */
 @Serializable
@@ -41,12 +44,21 @@ data class DormitorySettings (
     @SerialName(value = "comments_enabled")
     val commentsEnabled: kotlin.Boolean,
 
+    /* Off hides every photo of the dormitory (user and internet photos) and refuses uploads. */
     @SerialName(value = "photos_enabled")
     val photosEnabled: kotlin.Boolean,
 
-    /* Show Unsplash photos for dishes without a user photo (default true). Effective only when the instance offers them (`InstanceMeta.stock_photos_available`).  */
+    /* Members may upload meal photos (default true). Existing photos stay visible when off. */
+    @SerialName(value = "user_photo_uploads_enabled")
+    val userPhotoUploadsEnabled: kotlin.Boolean,
+
+    /* Show internet photos for dishes without a user photo (default true). Effective only when the instance offers at least one source (`InstanceMeta.stock_photos_available`).  */
     @SerialName(value = "stock_photos_enabled")
     val stockPhotosEnabled: kotlin.Boolean,
+
+    /* Enabled internet photo sources in priority order (default: every source the instance offers). Sources the instance does not offer are ignored.  */
+    @SerialName(value = "stock_photo_sources")
+    val stockPhotoSources: kotlin.collections.Set<@Contextual StockPhotoSource>,
 
     /* Days after the menu date during which meals can be rated; null = no limit. */
     @SerialName(value = "rating_window_days")

@@ -105,6 +105,17 @@ except the items recorded in A-13; not re-reviewed by the subagent, the CI run i
 - [x] Strings in `values` and `values-hu`, fastlane changelog 500 (en-US, hu-HU), store privacy text, `THIRD_PARTY_LICENSES.md` (exifinterface).
 - **Not verified:** no Gradle, no Android SDK locally, so ktlint, detekt, lint, unit tests and the build have not run; CI run URL to be recorded here. Not run on a device or emulator (picker, camera, bitmap handling, bottom sheet untested at runtime). The Bitmap code of `ImagePreparer.kt` has no unit test (it needs Android); its geometry is tested in `ImageGeometryTest`.
 
+## Date navigation, comments, photo sources and admin panel, v0.6.0 (2026-12-02, A-20)
+- [x] Contract v0.6.0 pinned to the released contract (sha256 `51b5d8af…`; the review fixes changed only descriptions after the draft), client regenerated.
+- [x] Menu screen: week strip with arrows, swipe between days, date picker, one day grouped by meal period, per-week cache, selected date in `SavedStateHandle`, empty-day text, pull-to-refresh (`feature/menu/`).
+- [x] Hidden meal periods: settings screen per dormitory and the "N étkezés elrejtve" chip (`feature/settings/PreferencesScreen.kt`).
+- [x] Comments on the meal screen (`feature/meal/Comments*.kt`).
+- [x] Internet photo sources, licence credit, `cover_mode` (`core/ui/StockPhotos.kt`, `MealPhoto.kt`).
+- [x] Admin panel (`feature/admin/`) and the photo picker (`feature/meal/CoverPicker*.kt`).
+- [x] Tests: `MenuLogicTest` (week maths, grouping, hidden periods), `CommentsLogicTest`, `AdminLogicTest` (source order, role rules), `StockPhotosTest` rewritten for the new sources.
+- [x] Strings in `values` and `values-hu`, fastlane changelog 600 and descriptions, version 0.6.0 (versionCode 600).
+- **Not verified:** no Gradle and no Android SDK locally, so ktlint, detekt, lint, unit tests and the build have not run; the CI run URL is to be recorded here. Not run on a device or emulator: swipe gesture, date picker, bottom-sheet picker, thumbnails of server-served internet photos, admin screens against a real 0.6 server.
+
 ## Open items for the maintainer
 1. Confirm the application ID `io.github.madarlevi.kolikaja` before the first store release (A-04).
 2. Security contact for SECURITY.md (`TODO(operator)`).

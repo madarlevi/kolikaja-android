@@ -55,8 +55,9 @@ fun MealCard(
     modifier: Modifier = Modifier
 ) {
     val muted = LocalKoliKajaColors.current.textMuted
+    val serverUrl = appContainer().sessionManager.state.value.serverUrl
     Card(modifier.fillMaxWidth().clickable(onClick = onOpen)) {
-        MealPhoto(meal.name, meal.id, choosePhoto(meal.coverPhoto, meal.stockPhoto), onReport, compact = true)
+        MealPhoto(meal.name, meal.id, choosePhoto(meal.coverMode, meal.coverPhoto, meal.stockPhoto, serverUrl), onReport, compact = true)
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             meal.category?.let { Text(it.name.uppercase(), color = muted, style = MaterialTheme.typography.labelSmall) }
             Text(meal.name, style = MaterialTheme.typography.titleMedium)

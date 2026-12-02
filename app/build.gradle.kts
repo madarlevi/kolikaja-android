@@ -18,8 +18,8 @@ android {
         applicationId = "io.github.madarlevi.kolikaja"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 500
-        versionName = "0.5.0"
+        versionCode = 600
+        versionName = "0.6.0"
     }
 
     // Release signing only when the release workflow provides the key (docs/DECISIONS.md A-19); every

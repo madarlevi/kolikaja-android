@@ -23,6 +23,7 @@
 
 package io.github.madarlevi.kolikaja.api.models
 
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSource
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -33,31 +34,36 @@ import kotlinx.serialization.encoding.Decoder
 import kotlinx.serialization.encoding.Encoder
 
 /**
+ * A search result. For sources other than Unsplash `image_url` and `thumb_url` are same-origin paths of `getStockPhotoPreview` (signed by the server, valid for an hour) until the photo is chosen. `unsplash_id` is set only for Unsplash (older clients). 
+ *
  * @param source
- * @param imageUrl About 1080 px wide. Clients load only `https://images.unsplash.com/` URLs.
+ * @param imageUrl About 1080 px wide. Either an Unsplash image URL or a same-origin path of `getStockImage`.
  * @param thumbUrl About 400 px wide.
  * @param width
  * @param height
  * @param color Dominant colour, usable as the background while loading.
- * @param authorName
- * @param authorUrl The photographer's Unsplash profile (with the referral parameters).
- * @param photoUrl The photo's page on Unsplash (with the referral parameters).
+ * @param authorName Plain text (the server strips markup, control and format characters); never render it as HTML.
+ * @param authorUrl The author's page at the source, or the photo's page when the source has none.
+ * @param photoUrl The photo's page at the source (Unsplash links carry the referral parameters).
+ * @param licenseName Plain text, for example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\".
+ * @param licenseUrl
+ * @param sourceId The photo's identifier at its source (Wikimedia Commons uses the page id).
  * @param unsplashId
  */
 @Serializable
 
 data class StockPhotoCandidate (
 
-    @SerialName(value = "source")
-    val source: StockPhotoCandidate.Source,
+    @Contextual @SerialName(value = "source")
+    val source: StockPhotoSource,
 
-    /* About 1080 px wide. Clients load only `https://images.unsplash.com/` URLs. */
-    @Contextual @SerialName(value = "image_url")
-    val imageUrl: java.net.URI,
+    /* About 1080 px wide. Either an Unsplash image URL or a same-origin path of `getStockImage`. */
+    @SerialName(value = "image_url")
+    val imageUrl: kotlin.String,
 
     /* About 400 px wide. */
-    @Contextual @SerialName(value = "thumb_url")
-    val thumbUrl: java.net.URI,
+    @SerialName(value = "thumb_url")
+    val thumbUrl: kotlin.String,
 
     @SerialName(value = "width")
     val width: kotlin.Int,
@@ -69,29 +75,34 @@ data class StockPhotoCandidate (
     @SerialName(value = "color")
     val color: kotlin.String?,
 
+    /* Plain text (the server strips markup, control and format characters); never render it as HTML. */
     @SerialName(value = "author_name")
     val authorName: kotlin.String,
 
-    /* The photographer's Unsplash profile (with the referral parameters). */
+    /* The author's page at the source, or the photo's page when the source has none. */
     @Contextual @SerialName(value = "author_url")
     val authorUrl: java.net.URI,
 
-    /* The photo's page on Unsplash (with the referral parameters). */
+    /* The photo's page at the source (Unsplash links carry the referral parameters). */
     @Contextual @SerialName(value = "photo_url")
     val photoUrl: java.net.URI,
 
+    /* Plain text, for example \"Unsplash License\", \"CC BY-SA 4.0\", \"CC0\", \"Public domain\", \"Pexels License\". */
+    @SerialName(value = "license_name")
+    val licenseName: kotlin.String,
+
+    @Contextual @SerialName(value = "license_url")
+    val licenseUrl: java.net.URI?,
+
+    /* The photo's identifier at its source (Wikimedia Commons uses the page id). */
+    @SerialName(value = "source_id")
+    val sourceId: kotlin.String,
+
     @SerialName(value = "unsplash_id")
-    val unsplashId: kotlin.String
+    val unsplashId: kotlin.String? = null
 
 ) {
 
-    /**
-     * Values: UNSPLASH
-     */
-    @Serializable
-    enum class Source(val value: kotlin.String) {
-        @SerialName(value = "unsplash") UNSPLASH("unsplash");
-    }
 
 }
 

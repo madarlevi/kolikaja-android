@@ -9,10 +9,12 @@ import kotlinx.serialization.Serializable
 
 import io.github.madarlevi.kolikaja.api.models.CurrentUser
 import io.github.madarlevi.kolikaja.api.models.Error
+import io.github.madarlevi.kolikaja.api.models.MealDetail
 import io.github.madarlevi.kolikaja.api.models.Photo
 import io.github.madarlevi.kolikaja.api.models.PhotoPage
 import io.github.madarlevi.kolikaja.api.models.PhotoReview
 import io.github.madarlevi.kolikaja.api.models.PhotoVoteRequest
+import io.github.madarlevi.kolikaja.api.models.SetMealCoverRequest
 import io.github.madarlevi.kolikaja.api.models.UploadRequest
 import io.github.madarlevi.kolikaja.api.models.UploadTicket
 
@@ -245,6 +247,27 @@ interface PhotosApi {
      */
     @GET("dormitories/{dormitoryId}/meals/{mealId}/photos")
     suspend fun listMealPhotos(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("mealId") mealId: java.util.UUID, @Query("cursor") cursor: kotlin.String? = null, @Query("limit") limit: kotlin.Int? = 20): Response<PhotoPage>
+
+    /**
+     * PUT dormitories/{dormitoryId}/meals/{mealId}/cover
+     * Choose the cover of a meal
+     * &#x60;auto&#x60;: the community review chooses (docs/DECISIONS.md T-71). &#x60;photo&#x60;: always show the user photo &#x60;photo_id&#x60; (a ready photo of this meal, approved or still in trial) to every member; API keys see it only once it is approved. A declined photo cannot be pinned (&#x60;422&#x60;, field &#x60;photo_id&#x60;, &#x60;not_allowed&#x60;); &#x60;photo_id&#x60; is refused with the other modes. &#x60;none&#x60;: show no cover at all, not even an internet photo. A pinned photo that is later removed or declined falls back to &#x60;auto&#x60; (and &#x60;cover_mode&#x60; reads &#x60;auto&#x60;). 
+     * Responses:
+     *  - 200: The meal with its new cover.
+     *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *
+     * @param dormitoryId 
+     * @param mealId 
+     * @param setMealCoverRequest 
+     * @return [MealDetail]
+     */
+    @PUT("dormitories/{dormitoryId}/meals/{mealId}/cover")
+    suspend fun setMealCover(@Path("dormitoryId") dormitoryId: java.util.UUID, @Path("mealId") mealId: java.util.UUID, @Body setMealCoverRequest: SetMealCoverRequest): Response<MealDetail>
 
     /**
      * PUT dormitories/{dormitoryId}/photos/{photoId}/my-vote

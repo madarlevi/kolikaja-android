@@ -12,6 +12,7 @@ import io.github.madarlevi.kolikaja.api.models.ChangeEmailRequest
 import io.github.madarlevi.kolikaja.api.models.ChangePasswordRequest
 import io.github.madarlevi.kolikaja.api.models.CurrentUser
 import io.github.madarlevi.kolikaja.api.models.Error
+import io.github.madarlevi.kolikaja.api.models.MemberPreferences
 import io.github.madarlevi.kolikaja.api.models.MembershipList
 import io.github.madarlevi.kolikaja.api.models.MyRatingPage
 import io.github.madarlevi.kolikaja.api.models.UpdateCurrentUserRequest
@@ -104,6 +105,22 @@ interface MeApi {
     suspend fun getCurrentUser(): Response<CurrentUser>
 
     /**
+     * GET me/dormitories/{dormitoryId}/preferences
+     * My display preferences in a dormitory
+     * Per-member display preferences, stored on the server so they follow the user between devices (docs/DECISIONS.md T-73). The server does not filter menus by them; clients do. 
+     * Responses:
+     *  - 200: The preferences (defaults when never saved).
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *
+     * @param dormitoryId 
+     * @return [MemberPreferences]
+     */
+    @GET("me/dormitories/{dormitoryId}/preferences")
+    suspend fun getMyDormitoryPreferences(@Path("dormitoryId") dormitoryId: java.util.UUID): Response<MemberPreferences>
+
+    /**
      * GET me/stats
      * Get my statistics
      * Counts cover dormitories in which the user is currently an active member.
@@ -165,5 +182,24 @@ interface MeApi {
      */
     @PATCH("me")
     suspend fun updateCurrentUser(@Body updateCurrentUserRequest: UpdateCurrentUserRequest): Response<CurrentUser>
+
+    /**
+     * PUT me/dormitories/{dormitoryId}/preferences
+     * Save my display preferences in a dormitory
+     * 
+     * Responses:
+     *  - 200: The saved preferences.
+     *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
+     *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
+     *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
+     *  - 429: Rate limit exceeded (`rate_limited`).
+     *
+     * @param dormitoryId 
+     * @param memberPreferences 
+     * @return [MemberPreferences]
+     */
+    @PUT("me/dormitories/{dormitoryId}/preferences")
+    suspend fun updateMyDormitoryPreferences(@Path("dormitoryId") dormitoryId: java.util.UUID, @Body memberPreferences: MemberPreferences): Response<MemberPreferences>
 
 }

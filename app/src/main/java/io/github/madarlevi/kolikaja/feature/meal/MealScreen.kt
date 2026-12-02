@@ -29,8 +29,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,6 +55,7 @@ import io.github.madarlevi.kolikaja.core.ui.LoadingState
 import io.github.madarlevi.kolikaja.core.ui.MealPhoto
 import io.github.madarlevi.kolikaja.core.ui.RatingControl
 import io.github.madarlevi.kolikaja.core.ui.allergenLine
+import io.github.madarlevi.kolikaja.core.ui.appContainer
 import io.github.madarlevi.kolikaja.core.ui.appViewModel
 import io.github.madarlevi.kolikaja.core.ui.choosePhoto
 import io.github.madarlevi.kolikaja.core.ui.formatAverage
@@ -64,8 +68,10 @@ import java.util.UUID
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MealScreen(dormitoryId: String, mealId: String, onBack: () -> Unit) {
+fun MealScreen(dormitoryId: String, mealId: String, isStaff: Boolean, onBack: () -> Unit) {
     val vm = appViewModel(key = "meal-$mealId") { MealViewModel(it, UUID.fromString(dormitoryId), UUID.fromString(mealId)) }
+    val comments = appViewModel(key = "comments-$mealId") { CommentsViewModel(it, UUID.fromString(dormitoryId), UUID.fromString(mealId)) }
+    var picking by rememberSaveable { mutableStateOf(false) }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val context = LocalContext.current
@@ -81,11 +87,19 @@ fun MealScreen(dormitoryId: String, mealId: String, onBack: () -> Unit) {
             snackbar.showSnackbar(context.getString(message))
         }
     }
+    LaunchedEffect(comments) {
+        comments.errorEvents.collect { snackbar.showSnackbar(context.getString(commentErrorRes(it))) }
+    }
     Scaffold(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.meal_title)) },
-                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) } }
+                navigationIcon = { TextButton(onClick = onBack) { Text(stringResource(R.string.action_back)) } },
+                actions = {
+                    if (isStaff && state is Loadable.Ready) {
+                        TextButton(onClick = { picking = true }) { Text(stringResource(R.string.cover_open)) }
+                    }
+                }
             )
         },
         snackbarHost = { SnackbarHost(snackbar) }
@@ -94,17 +108,32 @@ fun MealScreen(dormitoryId: String, mealId: String, onBack: () -> Unit) {
             Loadable.Loading -> LoadingState(Modifier.padding(padding))
             is Loadable.Failed -> ErrorState(s.error, vm::load, Modifier.padding(padding))
             is Loadable.Ready -> {
-                MealContent(s.value, vm, report::open, Modifier.padding(padding)) {
+                MealContent(s.value, MealViewModels(vm, comments), report::open, Modifier.padding(padding)) {
                     scope.launch { snackbar.showSnackbar(context.getString(R.string.photo_no_camera)) }
                 }
             }
         }
     }
     ReportHost(report, UUID.fromString(dormitoryId), snackbar)
+    val loaded = (state as? Loadable.Ready)?.value
+    if (picking && loaded != null) {
+        CoverPickerSheet(dormitoryId, loaded, snackbar, onClose = { picking = false }, onChanged = vm::load)
+    }
 }
 
+/** The ViewModels the meal content talks to. */
+private data class MealViewModels(val meal: MealViewModel, val comments: CommentsViewModel)
+
 @Composable
-private fun MealContent(meal: MealDetail, vm: MealViewModel, onReport: (ReportTarget) -> Unit, modifier: Modifier, onNoCamera: () -> Unit) {
+private fun MealContent(
+    meal: MealDetail,
+    models: MealViewModels,
+    onReport: (ReportTarget) -> Unit,
+    modifier: Modifier,
+    onNoCamera: () -> Unit
+) {
+    val vm = models.meal
+    val serverUrl = appContainer().sessionManager.state.value.serverUrl
     val muted = LocalKoliKajaColors.current.textMuted
     val gallery by vm.gallery.collectAsStateWithLifecycle()
     val upload by vm.upload.collectAsStateWithLifecycle()
@@ -113,7 +142,8 @@ private fun MealContent(meal: MealDetail, vm: MealViewModel, onReport: (ReportTa
         modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        MealPhoto(meal.name, meal.id, choosePhoto(meal.coverPhoto, meal.stockPhoto), onReport, Modifier.clip(RoundedCornerShape(12.dp)))
+        val choice = choosePhoto(meal.coverMode, meal.coverPhoto, meal.stockPhoto, serverUrl)
+        MealPhoto(meal.name, meal.id, choice, onReport, Modifier.clip(RoundedCornerShape(12.dp)))
         meal.category?.let { Text(it.name.uppercase(), color = muted, style = MaterialTheme.typography.labelMedium) }
         Text(meal.name, style = MaterialTheme.typography.headlineSmall)
         meal.description?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
@@ -153,6 +183,7 @@ private fun MealContent(meal: MealDetail, vm: MealViewModel, onReport: (ReportTa
         Statistics(meal.stats)
         if (meal.ratingOpen) PhotoUploadSection(upload, vm::uploadPhoto, onNoCamera)
         PhotoGallery(gallery, vm.currentUserId, voting, vm::vote, onReport, vm::loadMorePhotos, vm::loadPhotos)
+        CommentsSection(models.comments, onReport)
     }
 }
 

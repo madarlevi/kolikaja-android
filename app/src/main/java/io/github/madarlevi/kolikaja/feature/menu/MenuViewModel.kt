@@ -3,13 +3,13 @@
 
 package io.github.madarlevi.kolikaja.feature.menu
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import io.github.madarlevi.kolikaja.api.models.DayMenus
+import io.github.madarlevi.kolikaja.api.models.MealPeriod
 import io.github.madarlevi.kolikaja.api.models.MealSummary
 import io.github.madarlevi.kolikaja.api.models.Menu
 import io.github.madarlevi.kolikaja.api.models.RatingRequest
-import io.github.madarlevi.kolikaja.api.models.WeekMenus
 import io.github.madarlevi.kolikaja.core.AppContainer
 import io.github.madarlevi.kolikaja.core.network.ApiError
 import io.github.madarlevi.kolikaja.core.network.ApiResult
@@ -23,12 +23,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 import java.util.UUID
 
 data class MenuUiState(
-    val tab: Int = 0,
-    val today: Loadable<DayMenus> = Loadable.Loading,
-    val week: Loadable<WeekMenus> = Loadable.Loading,
+    val selected: LocalDate,
+    /** The menus of the week that contains [selected]. */
+    val menus: Loadable<List<Menu>> = Loadable.Loading,
+    /** Meal periods the member hides (setting of the dormitory membership). */
+    val hidden: Set<MealPeriod> = emptySet(),
     val refreshing: Boolean = false,
     /** Optimistic ratings by meal ID until the server confirms them. */
     val pending: Map<UUID, Int?> = emptyMap()
@@ -42,32 +45,74 @@ sealed interface MenuEvent {
     data class Failed(val error: ApiError) : MenuEvent
 }
 
-class MenuViewModel(private val container: AppContainer, private val dormitoryId: UUID) : ViewModel() {
-    private val mutableState = MutableStateFlow(MenuUiState())
+/**
+ * The menu of one day. Menus are loaded one week at a time (`listMenus` from Monday to Sunday) and kept per
+ * week, so moving between days of a loaded week needs no request. The selected date is saved in [saved].
+ */
+class MenuViewModel(
+    private val container: AppContainer,
+    private val dormitoryId: UUID,
+    private val saved: SavedStateHandle
+) : ViewModel() {
+    private val cache = mutableMapOf<LocalDate, List<Menu>>()
+    private val mutableState = MutableStateFlow(MenuUiState(selected = savedDate() ?: LocalDate.now()))
     val state: StateFlow<MenuUiState> = mutableState.asStateFlow()
     private val eventChannel = Channel<MenuEvent>(Channel.BUFFERED)
     val events = eventChannel.receiveAsFlow()
 
     init {
-        load()
+        loadWeek(mutableState.value.selected)
+        loadPreferences()
     }
 
-    fun selectTab(tab: Int) = mutableState.update { it.copy(tab = tab) }
+    private fun savedDate(): LocalDate? = saved.get<String>(SELECTED_KEY)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 
-    fun load(refresh: Boolean = false) {
-        mutableState.update {
-            if (refresh) it.copy(refreshing = true) else it.copy(today = Loadable.Loading, week = Loadable.Loading)
+    fun select(date: LocalDate) {
+        saved[SELECTED_KEY] = date.toString()
+        mutableState.update { it.copy(selected = date) }
+        loadWeek(date)
+    }
+
+    fun retry() = loadWeek(mutableState.value.selected)
+
+    fun refresh() {
+        mutableState.update { it.copy(refreshing = true) }
+        loadWeek(mutableState.value.selected, refresh = true)
+        loadPreferences()
+    }
+
+    /** The hidden periods are a setting; reload them whenever the menu comes back to the front. */
+    fun loadPreferences() {
+        viewModelScope.launch {
+            val result = apiCall { container.api().me.getMyDormitoryPreferences(dormitoryId) }
+            if (result is ApiResult.Ok) mutableState.update { it.copy(hidden = result.value.hiddenMealPeriods) }
+        }
+    }
+
+    /** Shows the cached week of the selected date; false when it is not loaded yet. */
+    private fun publish(): Boolean {
+        val menus = cache[weekStart(mutableState.value.selected)] ?: return false
+        mutableState.update { it.copy(menus = Loadable.Ready(menus), refreshing = false) }
+        return true
+    }
+
+    private fun loadWeek(date: LocalDate, refresh: Boolean = false) {
+        val start = weekStart(date)
+        if (!refresh) {
+            if (publish()) return
+            mutableState.update { it.copy(menus = Loadable.Loading) }
         }
         viewModelScope.launch {
-            val today = apiCall { container.api().menus.getTodayMenus(dormitoryId) }
-            val week = apiCall { container.api().menus.getWeekMenus(dormitoryId) }
-            mutableState.update {
-                it.copy(
-                    today = today.toLoadable(),
-                    week = week.toLoadable(),
-                    refreshing = false,
-                    pending = emptyMap()
-                )
+            when (val result = apiCall { container.api().menus.listMenus(dormitoryId, start, start.plusDays(WEEK_LAST_DAY)) }) {
+                is ApiResult.Ok -> {
+                    if (refresh) cache.clear()
+                    cache[start] = result.value.data
+                    mutableState.update { it.copy(pending = emptyMap()) }
+                    publish()
+                }
+                is ApiResult.Err -> if (weekStart(mutableState.value.selected) == start) {
+                    mutableState.update { it.copy(menus = Loadable.Failed(result.error), refreshing = false) }
+                }
             }
         }
     }
@@ -100,7 +145,7 @@ class MenuViewModel(private val container: AppContainer, private val dormitoryId
                     is ApiResult.Ok -> {
                         applyMeal(mealId) { it.copy(myRating = null) }
                         eventChannel.send(MenuEvent.Removed)
-                        load(refresh = true)
+                        refresh()
                     }
                     is ApiResult.Err -> eventChannel.send(MenuEvent.Failed(result.error))
                 }
@@ -119,25 +164,16 @@ class MenuViewModel(private val container: AppContainer, private val dormitoryId
     }
 
     private fun applyMeal(mealId: UUID, change: (MealSummary) -> MealSummary) {
-        mutableState.update { s ->
-            s.copy(
-                today = s.today.map { day -> day.copy(menus = day.menus.updateMeal(mealId, change)) },
-                week = s.week.map { week -> week.copy(days = week.days.map { d -> d.copy(menus = d.menus.updateMeal(mealId, change)) }) },
-                pending = s.pending - mealId
-            )
-        }
+        cache.keys.toList().forEach { week -> cache[week] = cache.getValue(week).updateMeal(mealId, change) }
+        mutableState.update { it.copy(pending = it.pending - mealId) }
+        publish()
+    }
+
+    private companion object {
+        const val SELECTED_KEY = "selected-date"
+        const val WEEK_LAST_DAY = 6L
     }
 }
 
 internal fun List<Menu>.updateMeal(mealId: UUID, change: (MealSummary) -> MealSummary): List<Menu> =
     map { menu -> menu.copy(meals = menu.meals.map { if (it.id == mealId) change(it) else it }) }
-
-internal fun <T> ApiResult<T>.toLoadable(): Loadable<T> = when (this) {
-    is ApiResult.Ok -> Loadable.Ready(value)
-    is ApiResult.Err -> Loadable.Failed(error)
-}
-
-internal fun <T> Loadable<T>.map(transform: (T) -> T): Loadable<T> = when (this) {
-    is Loadable.Ready -> Loadable.Ready(transform(value))
-    else -> this
-}

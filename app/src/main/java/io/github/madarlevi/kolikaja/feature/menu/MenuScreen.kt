@@ -3,6 +3,7 @@
 
 package io.github.madarlevi.kolikaja.feature.menu
 
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,14 +12,13 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -26,27 +26,29 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.madarlevi.kolikaja.R
-import io.github.madarlevi.kolikaja.api.models.DayMenus
-import io.github.madarlevi.kolikaja.api.models.Menu
-import io.github.madarlevi.kolikaja.api.models.WeekMenus
 import io.github.madarlevi.kolikaja.core.auth.DormitoryRef
 import io.github.madarlevi.kolikaja.core.report.ReportHost
 import io.github.madarlevi.kolikaja.core.report.ReportTarget
 import io.github.madarlevi.kolikaja.core.report.rememberReportState
-import io.github.madarlevi.kolikaja.core.ui.EmptyState
 import io.github.madarlevi.kolikaja.core.ui.ErrorState
 import io.github.madarlevi.kolikaja.core.ui.Loadable
 import io.github.madarlevi.kolikaja.core.ui.LoadingState
 import io.github.madarlevi.kolikaja.core.ui.MealCard
-import io.github.madarlevi.kolikaja.core.ui.appViewModel
+import io.github.madarlevi.kolikaja.core.ui.appSavedViewModel
 import io.github.madarlevi.kolikaja.core.ui.label
 import io.github.madarlevi.kolikaja.core.ui.messageRes
 import io.github.madarlevi.kolikaja.core.ui.ratingLabels
@@ -57,16 +59,25 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.UUID
 
+private const val SWIPE_DISTANCE = 120f
+
+/** What the menu screen can open besides a meal. */
+data class MenuNavigation(val onOpenMeal: (UUID) -> Unit, val onSettings: () -> Unit, val onMealPreferences: () -> Unit)
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun MenuScreen(dormitory: DormitoryRef, onOpenMeal: (UUID) -> Unit, onSettings: () -> Unit) {
+fun MenuScreen(dormitory: DormitoryRef, timezone: String?, navigation: MenuNavigation) {
     val dormitoryId = UUID.fromString(dormitory.id)
-    val vm = appViewModel(key = "menu-${dormitory.id}") { MenuViewModel(it, dormitoryId) }
+    val vm = appSavedViewModel(key = "menu-${dormitory.id}") { container, saved -> MenuViewModel(container, dormitoryId, saved) }
     val state by vm.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val report = rememberReportState()
     val context = LocalContext.current
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val today = LocalDate.now(zone(timezone))
     LaunchedEffect(vm) {
+        // Back from the settings screen: the hidden meal periods may have changed.
+        vm.loadPreferences()
         vm.events.collect { event ->
             when (event) {
                 is MenuEvent.Saved -> {
@@ -83,118 +94,148 @@ fun MenuScreen(dormitory: DormitoryRef, onOpenMeal: (UUID) -> Unit, onSettings: 
         }
     }
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text(dormitory.name.ifBlank { stringResource(R.string.app_name) }) },
-                actions = { TextButton(onClick = onSettings) { Text(stringResource(R.string.menu_settings)) } }
-            )
-        },
+        topBar = { MenuTopBar(dormitory.name, state.selected, { picking = true }, navigation.onSettings) },
         snackbarHost = { SnackbarHost(snackbar) }
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(padding)) {
-            PrimaryTabRow(selectedTabIndex = state.tab) {
-                Tab(selected = state.tab == 0, onClick = { vm.selectTab(0) }, text = { Text(stringResource(R.string.menu_today)) })
-                Tab(selected = state.tab == 1, onClick = { vm.selectTab(1) }, text = { Text(stringResource(R.string.menu_week)) })
-            }
-            PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { vm.load(refresh = true) }, modifier = Modifier.fillMaxSize()) {
-                if (state.tab == 0) {
-                    TodayTab(state.today, state.pending, vm, onOpenMeal, report::open)
-                } else {
-                    WeekTab(state.week, state.pending, vm, onOpenMeal, report::open)
-                }
+            WeekStrip(state.selected, today, vm::select)
+            PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
+                DayArea(state, today, vm, navigation, report::open)
             }
         }
+    }
+    if (picking) {
+        DatePickerHost(state.selected, onDismiss = { picking = false }, onPick = {
+            picking = false
+            vm.select(it)
+        })
     }
     ReportHost(report, dormitoryId, snackbar)
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TodayTab(
-    today: Loadable<DayMenus>,
-    pending: Map<UUID, Int?>,
-    vm: MenuViewModel,
-    onOpenMeal: (UUID) -> Unit,
-    onReport: (ReportTarget) -> Unit
-) {
-    when (today) {
-        Loadable.Loading -> LoadingState()
-        is Loadable.Failed -> ErrorState(today.error, { vm.load() })
-        is Loadable.Ready -> {
-            val day = today.value
-            if (day.menus.isEmpty()) {
-                EmptyState(stringResource(R.string.menu_empty_today))
-            } else {
-                val todayDate = LocalDate.now(zone(day.timezone))
-                LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    menuItems(day.menus, todayDate, pending, vm, onOpenMeal, onReport)
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun WeekTab(
-    week: Loadable<WeekMenus>,
-    pending: Map<UUID, Int?>,
-    vm: MenuViewModel,
-    onOpenMeal: (UUID) -> Unit,
-    onReport: (ReportTarget) -> Unit
-) {
+private fun MenuTopBar(dormitoryName: String, selected: LocalDate, onPickDate: () -> Unit, onSettings: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
-    val dayFormat = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
-    when (week) {
-        Loadable.Loading -> LoadingState()
-        is Loadable.Failed -> ErrorState(week.error, { vm.load() })
-        is Loadable.Ready -> {
-            val todayDate = LocalDate.now(zone(week.value.timezone))
-            val muted = LocalKoliKajaColors.current.textMuted
-            val noMenu = stringResource(R.string.menu_empty_day)
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                week.value.days.forEach { day ->
-                    item(key = "day-${day.date}") {
-                        val colors = MaterialTheme.colorScheme
-                        Text(
-                            day.date.format(dayFormat),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = if (day.date == todayDate) colors.primary else colors.onBackground,
-                            modifier = Modifier.padding(top = 12.dp)
-                        )
-                    }
-                    if (day.menus.isEmpty()) {
-                        item(key = "empty-${day.date}") { Text(noMenu, color = muted) }
-                    }
-                    menuItems(day.menus, todayDate, pending, vm, onOpenMeal, onReport)
-                }
+    val format = remember(locale) { DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL).withLocale(locale) }
+    TopAppBar(
+        title = {
+            Column {
+                Text(selected.format(format), style = MaterialTheme.typography.titleMedium, maxLines = 2)
+                Text(
+                    dormitoryName.ifBlank { stringResource(R.string.app_name) },
+                    style = MaterialTheme.typography.labelSmall,
+                    color = LocalKoliKajaColors.current.textMuted,
+                    maxLines = 1
+                )
+            }
+        },
+        actions = {
+            TextButton(onClick = onPickDate) { Text("📅  " + stringResource(R.string.menu_pick_date)) }
+            TextButton(onClick = onSettings) { Text(stringResource(R.string.menu_settings)) }
+        }
+    )
+}
+
+/** The content of the selected day; swiping left or right moves to the next or previous day. */
+@Composable
+private fun DayArea(
+    state: MenuUiState,
+    today: LocalDate,
+    vm: MenuViewModel,
+    navigation: MenuNavigation,
+    onReport: (ReportTarget) -> Unit
+) {
+    val selected by rememberUpdatedState(state.selected)
+    Column(
+        Modifier.fillMaxSize().pointerInput(Unit) {
+            var total = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { total = 0f },
+                onDragEnd = {
+                    if (total <= -SWIPE_DISTANCE) vm.select(selected.plusDays(1))
+                    if (total >= SWIPE_DISTANCE) vm.select(selected.minusDays(1))
+                },
+                onHorizontalDrag = { _, amount -> total += amount }
+            )
+        }
+    ) {
+        when (val menus = state.menus) {
+            Loadable.Loading -> LoadingState()
+            is Loadable.Failed -> ErrorState(menus.error, vm::retry)
+            is Loadable.Ready -> {
+                val day = dayContent(menus.value, state.selected, state.hidden)
+                DayList(day, today, state.pending, vm, navigation, onReport)
             }
         }
     }
 }
 
-private fun LazyListScope.menuItems(
-    menus: List<Menu>,
+@Composable
+private fun DayList(
+    day: DayContent,
+    today: LocalDate,
+    pending: Map<UUID, Int?>,
+    vm: MenuViewModel,
+    navigation: MenuNavigation,
+    onReport: (ReportTarget) -> Unit
+) {
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (day.hiddenCount > 0) {
+            item(key = "hidden") {
+                AssistChip(
+                    onClick = navigation.onMealPreferences,
+                    label = { Text(pluralStringResource(R.plurals.menu_hidden_periods, day.hiddenCount, day.hiddenCount)) }
+                )
+            }
+        }
+        if (day.sections.isEmpty()) {
+            item(key = "empty") {
+                Text(
+                    stringResource(R.string.menu_empty_day_long),
+                    color = LocalKoliKajaColors.current.textMuted,
+                    modifier = Modifier.padding(vertical = 32.dp)
+                )
+            }
+        }
+        sectionItems(day, today, pending, vm, navigation.onOpenMeal, onReport)
+    }
+}
+
+private fun LazyListScope.sectionItems(
+    day: DayContent,
     today: LocalDate,
     pending: Map<UUID, Int?>,
     vm: MenuViewModel,
     onOpenMeal: (UUID) -> Unit,
     onReport: (ReportTarget) -> Unit
 ) {
-    menus.forEach { menu ->
-        item(key = "menu-${menu.id}") {
-            val title = listOfNotNull(stringResource(menu.mealPeriod.label()), menu.title).joinToString(" · ")
-            Text(title, style = MaterialTheme.typography.labelLarge, color = LocalKoliKajaColors.current.textMuted)
-        }
-        items(menu.meals, key = { "meal-${it.id}" }) { meal ->
-            MealCard(
-                meal = meal,
-                myRating = if (pending.containsKey(meal.id)) pending[meal.id] else meal.myRating,
-                ratingEnabled = !menu.menuDate.isAfter(today),
-                onRate = { vm.rate(meal, it) },
-                onOpen = { onOpenMeal(meal.id) },
-                onReport = onReport
+    day.sections.forEach { section ->
+        item(key = "period-${section.period}") {
+            Text(
+                stringResource(section.period.label()),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(top = 8.dp)
             )
+        }
+        section.menus.forEach { menu ->
+            menu.title?.let { title ->
+                item(key = "title-${menu.id}") {
+                    Text(title, style = MaterialTheme.typography.labelLarge, color = LocalKoliKajaColors.current.textMuted)
+                }
+            }
+            items(menu.meals, key = { "meal-${it.id}" }) { meal ->
+                MealCard(
+                    meal = meal,
+                    myRating = if (pending.containsKey(meal.id)) pending[meal.id] else meal.myRating,
+                    ratingEnabled = !menu.menuDate.isAfter(today),
+                    onRate = { vm.rate(meal, it) },
+                    onOpen = { onOpenMeal(meal.id) },
+                    onReport = onReport
+                )
+            }
         }
     }
 }
 
-private fun zone(id: String): ZoneId = runCatching { ZoneId.of(id) }.getOrDefault(ZoneId.systemDefault())
+private fun zone(id: String?): ZoneId = id?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: ZoneId.systemDefault()

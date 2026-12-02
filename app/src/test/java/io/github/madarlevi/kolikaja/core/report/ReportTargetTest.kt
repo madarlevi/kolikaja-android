@@ -9,9 +9,11 @@ import io.github.madarlevi.kolikaja.api.models.PhotoReview
 import io.github.madarlevi.kolikaja.api.models.PhotoUrls
 import io.github.madarlevi.kolikaja.api.models.ReportReason
 import io.github.madarlevi.kolikaja.api.models.ReportTargetType
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSource
 import io.github.madarlevi.kolikaja.core.network.ApiError
 import io.github.madarlevi.kolikaja.core.network.ApiResult
 import io.github.madarlevi.kolikaja.core.ui.MealPhotoChoice
+import io.github.madarlevi.kolikaja.core.ui.StockCredit
 import io.github.madarlevi.kolikaja.core.ui.StockPhotoView
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -23,7 +25,8 @@ class ReportTargetTest {
     private val mealId = UUID.randomUUID()
     private val photoId = UUID.randomUUID()
     private val cover = PhotoRef(photoId, 800, 600, PhotoUrls("/t", "/m", "/l"), PhotoReview(PhotoReview.State.TRIAL, 0, 0, null))
-    private val stock = StockPhotoView("https://images.unsplash.com/a", "https://images.unsplash.com/b", null, "Jane", null, null)
+    private val credit = StockCredit(StockPhotoSource.UNSPLASH, "Jane", null, null, "Unsplash License", null)
+    private val stock = StockPhotoView("https://images.unsplash.com/a", "https://images.unsplash.com/b", false, null, credit)
 
     @Test
     fun userPhotoIsReportedByItsOwnId() {
