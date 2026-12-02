@@ -20,9 +20,6 @@ import androidx.compose.ui.unit.dp
 import io.github.madarlevi.kolikaja.R
 import io.github.madarlevi.kolikaja.api.models.DormitoryRole
 
-/** Where the admin panel can go. */
-data class AdminNavigation(val onSettings: () -> Unit, val onReports: () -> Unit, val onSanctions: () -> Unit, val onMembers: () -> Unit)
-
 /** Entry of the admin panel; dormitory settings are for administrators only (the server requires it). */
 @Composable
 fun AdminHomeScreen(role: DormitoryRole?, navigation: AdminNavigation, onBack: () -> Unit) {

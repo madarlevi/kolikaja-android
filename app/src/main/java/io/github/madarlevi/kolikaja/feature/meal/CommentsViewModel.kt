@@ -48,8 +48,9 @@ class CommentsViewModel(private val container: AppContainer, private val dormito
         viewModelScope.launch {
             when (val r = apiCall { container.api().comments.listComments(dormitoryId, mealId) }) {
                 is ApiResult.Ok -> mutableState.value = CommentsState(r.value.data, r.value.nextCursor, loading = false)
-                is ApiResult.Err -> mutableState.value =
-                    CommentsState(loading = false, disabled = r.error.isFeatureDisabled(), error = r.error)
+                is ApiResult.Err -> {
+                    mutableState.value = CommentsState(loading = false, disabled = r.error.isFeatureDisabled(), error = r.error)
+                }
             }
         }
     }

@@ -18,9 +18,10 @@ fun toggledRole(role: DormitoryRole): DormitoryRole =
     if (role == DormitoryRole.MEMBER) DormitoryRole.MODERATOR else DormitoryRole.MEMBER
 
 /** Nobody can remove themselves or a user with an equal or higher role; moderators remove members only. */
-fun canRemoveMember(actor: DormitoryRole?, target: DormitoryRole, isSelf: Boolean): Boolean = !isSelf && when (actor) {
-    DormitoryRole.ADMIN -> target != DormitoryRole.ADMIN
-    DormitoryRole.MODERATOR -> target == DormitoryRole.MEMBER
+fun canRemoveMember(actor: DormitoryRole?, target: DormitoryRole, isSelf: Boolean): Boolean = when {
+    isSelf -> false
+    actor == DormitoryRole.ADMIN -> target != DormitoryRole.ADMIN
+    actor == DormitoryRole.MODERATOR -> target == DormitoryRole.MEMBER
     else -> false
 }
 
