@@ -2,7 +2,10 @@ KoliKaja is the Android app for KoliKaja, a free, self-hostable menu and communi
 
 <b>Features</b>
 <ul>
-<li>Today's menu and the weekly menu of your dormitory</li>
+<li>The menu of any day: a week strip with arrows, swipe between days and a date picker, so you can also look back months or years</li>
+<li>Meals grouped by breakfast, lunch, dinner and all day; hide the meals you do not pay for</li>
+<li>Comments on every meal</li>
+<li>Admin panel for moderators and administrators: dormitory settings, reports, photo upload blocks, members and a photo picker for every meal</li>
 <li>One-tap rating on a five-step scale with the original Hungarian labels, from "Le se menj" to "Már határozottan ehetőnek nevezhető"</li>
 <li>Community average with the number of ratings, shown once a meal has enough ratings</li>
 <li>Recommend or advise against a meal</li>
@@ -14,6 +17,6 @@ KoliKaja is the Android app for KoliKaja, a free, self-hostable menu and communi
 The app connects to a server address you enter. KoliKaja is free software (AGPL-3.0-only): anyone can run a server with one docker-compose.yml file, see https://madarlevi.github.io/kolikaja/ . Your dormitory may already run one. Release builds connect only over HTTPS.
 
 <b>Privacy</b>
-No ads, no trackers, no analytics. The app talks only to the server you choose, except that when that server enables internet photos, those photos load directly from Unsplash (they are marked as internet photos); Unsplash then sees your IP address and the app name and version, but no KoliKaja login is sent there. Photos you upload are sent only to your KoliKaja server, where the dormitory members can see them; the app scales them down and removes EXIF and location data on your phone before sending, and the server removes metadata again. The app asks for no storage, camera or location permission: you choose a photo with the Android photo picker or take one with your camera app. Your session tokens are encrypted with the Android Keystore.
+No ads, no trackers, no analytics. The app talks only to the server you choose, except that when that server enables internet photos, Unsplash photos load directly from Unsplash (they are marked as internet photos); Unsplash then sees your IP address and the app name and version, but no KoliKaja login is sent there. Photos from the other sources (Wikimedia Commons, Openverse, Pexels, Pixabay) are downloaded by your server and shown from there, so those sources never see you. Photos you upload are sent only to your KoliKaja server, where the dormitory members can see them; the app scales them down and removes EXIF and location data on your phone before sending, and the server removes metadata again. The app asks for no storage, camera or location permission: you choose a photo with the Android photo picker or take one with your camera app. Your session tokens are encrypted with the Android Keystore.
 
-This is an early preview (0.x). Comments and notifications are not in the app yet.
+This is an early preview (0.x). Notifications are not in the app yet.

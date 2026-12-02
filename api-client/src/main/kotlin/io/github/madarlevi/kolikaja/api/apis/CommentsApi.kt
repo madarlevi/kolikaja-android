@@ -17,7 +17,7 @@ interface CommentsApi {
     /**
      * POST dormitories/{dormitoryId}/meals/{mealId}/comments
      * Comment on a meal
-     * Only on published meals. Returns &#x60;403 feature_disabled&#x60; when the dormitory turned comments off and &#x60;403 suspended&#x60; for suspended users. Earlier commenters of the meal are notified. 
+     * Only on published meals, at any time (no rating window). Plain text, 1–2000 characters after trimming. Returns &#x60;403 feature_disabled&#x60; when the dormitory turned comments off and &#x60;403 suspended&#x60; for suspended users. Earlier commenters of the meal are notified (&#x60;comment.created&#x60;, grouped per meal while unread). 
      * Responses:
      *  - 201: Comment created.
      *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
@@ -38,7 +38,7 @@ interface CommentsApi {
     /**
      * DELETE dormitories/{dormitoryId}/comments/{commentId}
      * Delete a comment
-     * The author can delete their own comment. Moderators can remove any comment; the removal is audit-logged and the author is notified. 
+     * The author can delete their own comment. Moderators can remove comments of members ranked below them; the removal is audit-logged and the author is notified (&#x60;moderation.content_removed&#x60;). 
      * Responses:
      *  - 204: Comment deleted.
      *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
@@ -56,7 +56,7 @@ interface CommentsApi {
     /**
      * GET dormitories/{dormitoryId}/meals/{mealId}/comments
      * List comments of a meal
-     * Newest first.
+     * Newest first. Only for meals the caller can see (published menus; moderators also drafts). An empty page when the dormitory turned comments off (docs/DECISIONS.md T-73). 
      * Responses:
      *  - 200: A page of comments.
      *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
@@ -76,13 +76,14 @@ interface CommentsApi {
     /**
      * PATCH dormitories/{dormitoryId}/comments/{commentId}
      * Edit my comment
-     * Only the author can edit; other members receive &#x60;403&#x60;.
+     * Only the author can edit, within 15 minutes of posting (&#x60;409 conflict&#x60; later); other members receive &#x60;403&#x60;. &#x60;403 feature_disabled&#x60; when comments are off. 
      * Responses:
      *  - 200: Updated comment.
      *  - 400: Malformed request: invalid JSON, unknown fields, wrong parameter format, unsupported content type (`bad_request`), or more than one kind of credential (`ambiguous_credentials`). 
      *  - 401: Missing, invalid or expired credentials (`unauthenticated`), wrong login data (`invalid_credentials`), unknown or used one-time token (`invalid_token`), or revoked session (`session_revoked`). Clients try one refresh, then send the user to the login screen. 
      *  - 403: Authenticated but not allowed: missing role or scope (`forbidden`), missing or invalid CSRF token or disallowed `Origin` (`csrf_failed`), read-only because of a suspension (`suspended`), banned from the dormitory (`banned`), banned account (`account_banned`), feature turned off by the dormitory (`feature_disabled`), or invitation needed (`invitation_required`). 
      *  - 404: The resource does not exist or the caller may not know that it exists (for example a resource of a dormitory the caller is not a member of). Invalid invitation codes return `invitation_invalid`. 
+     *  - 409: The request conflicts with the current state: `already_exists`, `already_member`, `already_reported`, `last_admin`, `rating_closed`, `upload_missing` or `conflict`. 
      *  - 422: Well-formed request that breaks validation rules (`validation_failed`, or `image_rejected` for uploads).
      *  - 429: Rate limit exceeded (`rate_limited`).
      *

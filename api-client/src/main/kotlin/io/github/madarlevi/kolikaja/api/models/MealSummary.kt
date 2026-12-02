@@ -25,6 +25,7 @@ package io.github.madarlevi.kolikaja.api.models
 
 import io.github.madarlevi.kolikaja.api.models.Allergen
 import io.github.madarlevi.kolikaja.api.models.MealCategory
+import io.github.madarlevi.kolikaja.api.models.MealCoverMode
 import io.github.madarlevi.kolikaja.api.models.MealStats
 import io.github.madarlevi.kolikaja.api.models.PhotoRef
 import io.github.madarlevi.kolikaja.api.models.RecommendationValue
@@ -53,7 +54,8 @@ import kotlinx.serialization.encoding.Encoder
  * @param commentCount
  * @param photoCount
  * @param coverPhoto
- * @param stockPhoto Illustrative internet photo (Unsplash) for a dish without a user photo; null when a user photo is the cover, when the feature is off (instance or dormitory) or when no suitable photo is known yet. Clients show `cover_photo` first, then `stock_photo`, then the placeholder. 
+ * @param coverMode
+ * @param stockPhoto Illustrative internet photo for a dish without a user photo; null when a user photo is the cover, when the feature is off (instance or dormitory) or when no suitable photo is known yet. Clients show `cover_photo` first, then `stock_photo`, then the placeholder. 
  */
 @Serializable
 
@@ -105,7 +107,10 @@ data class MealSummary (
     @SerialName(value = "cover_photo")
     val coverPhoto: PhotoRef?,
 
-    /* Illustrative internet photo (Unsplash) for a dish without a user photo; null when a user photo is the cover, when the feature is off (instance or dormitory) or when no suitable photo is known yet. Clients show `cover_photo` first, then `stock_photo`, then the placeholder.  */
+    @Contextual @SerialName(value = "cover_mode")
+    val coverMode: MealCoverMode,
+
+    /* Illustrative internet photo for a dish without a user photo; null when a user photo is the cover, when the feature is off (instance or dormitory) or when no suitable photo is known yet. Clients show `cover_photo` first, then `stock_photo`, then the placeholder.  */
     @SerialName(value = "stock_photo")
     val stockPhoto: StockPhoto?
 

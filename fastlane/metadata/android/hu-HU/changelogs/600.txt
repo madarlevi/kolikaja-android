@@ -1,0 +1,7 @@
+Dátumválasztás és admin eszközök (0.6):
+- Bármelyik napot megnézheted: hetsáv nyilakkal, lapozás a napok között és dátumválasztó évvel, hónappal és nappal
+- Az ételek reggeli, ebéd, vacsora és egész napos csoportokban vannak; a beállításokban elrejtheted, amire nincs szükséged
+- Hozzászólások minden ételhez: írás, szerkesztés 15 percig, törlés és bejelentés
+- Internetes fotók több forrásból (Unsplash, Wikimedia Commons, Openverse, Pexels, Pixabay) szerzői és licencfeltüntetéssel
+- Admin felület moderátoroknak és adminisztrátoroknak: kollégium beállításai, bejelentések, feltöltési tiltások, tagok és fotóválasztó minden ételhez
+- Együttműködik a KoliKaja 0.6-os szerverekkel

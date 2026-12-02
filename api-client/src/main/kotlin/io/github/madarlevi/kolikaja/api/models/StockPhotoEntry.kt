@@ -35,6 +35,7 @@ import kotlinx.serialization.encoding.Encoder
 
 /**
  * @param dishName
+ * @param searchWords The moderator's search words for this dish name, or null for the built-in translation.
  * @param status `auto`: picked by the server; `chosen`: picked by a moderator; `none`: no internet photo for this name; `pending`: the automatic search is queued; `broken`: the photo is no longer available. 
  * @param photo
  * @param updatedAt RFC 3339 timestamp in UTC.
@@ -45,6 +46,10 @@ data class StockPhotoEntry (
 
     @SerialName(value = "dish_name")
     val dishName: kotlin.String,
+
+    /* The moderator's search words for this dish name, or null for the built-in translation. */
+    @SerialName(value = "search_words")
+    val searchWords: kotlin.String?,
 
     /* `auto`: picked by the server; `chosen`: picked by a moderator; `none`: no internet photo for this name; `pending`: the automatic search is queued; `broken`: the photo is no longer available.  */
     @SerialName(value = "status")

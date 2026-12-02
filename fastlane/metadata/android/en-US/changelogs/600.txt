@@ -1,0 +1,7 @@
+Date navigation and admin tools (0.6):
+- Pick any day: week strip with arrows, swipe between days and a date picker with year, month and day
+- Meals are grouped by breakfast, lunch, dinner and all day; hide the meals you do not need in the settings
+- Comments on every meal: write, edit within 15 minutes, delete and report
+- Internet photos from more sources (Unsplash, Wikimedia Commons, Openverse, Pexels, Pixabay) with author and licence credit
+- Admin panel for moderators and administrators: dormitory settings, reports, upload blocks, members and a photo picker for every meal
+- Works with KoliKaja servers 0.6

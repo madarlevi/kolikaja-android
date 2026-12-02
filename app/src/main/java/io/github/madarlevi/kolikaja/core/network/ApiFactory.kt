@@ -4,6 +4,7 @@
 package io.github.madarlevi.kolikaja.core.network
 
 import io.github.madarlevi.kolikaja.api.apis.AuthApi
+import io.github.madarlevi.kolikaja.api.apis.CommentsApi
 import io.github.madarlevi.kolikaja.api.apis.DormitoriesApi
 import io.github.madarlevi.kolikaja.api.apis.MeApi
 import io.github.madarlevi.kolikaja.api.apis.MealsApi
@@ -41,6 +42,7 @@ class ApiServices(plain: ApiClient, authed: ApiClient, upload: ApiClient) {
     val meals: MealsApi = authed.createService(MealsApi::class.java)
     val photos: PhotosApi = upload.createService(PhotosApi::class.java)
     val moderation: ModerationApi = authed.createService(ModerationApi::class.java)
+    val comments: CommentsApi = authed.createService(CommentsApi::class.java)
 }
 
 /**

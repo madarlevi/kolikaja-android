@@ -81,6 +81,9 @@ fun ApiError.messageRes(): Int = when {
         "unsupported_media_type" -> R.string.error_photo_unsupported
         "image_rejected" -> R.string.error_image_rejected
         "already_reported" -> R.string.report_already_reported
+        "conflict" -> R.string.error_conflict
+        "last_admin" -> R.string.error_last_admin
+        "service_unavailable" -> R.string.error_service_unavailable
         else -> statusMessageRes(status)
     }
 }

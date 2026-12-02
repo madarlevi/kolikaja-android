@@ -31,7 +31,7 @@ import io.github.madarlevi.kolikaja.core.ui.theme.LocalKoliKajaColors
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit, onMealPreferences: () -> Unit, onAdmin: (() -> Unit)?) {
     val vm = appViewModel { SettingsViewModel(it) }
     val meta by vm.meta.collectAsStateWithLifecycle()
     val app by vm.appState.collectAsStateWithLifecycle()
@@ -55,6 +55,14 @@ fun SettingsScreen(onBack: () -> Unit, onAbout: () -> Unit) {
             }
             Text(stringResource(R.string.settings_server), style = MaterialTheme.typography.titleMedium)
             Text(listOfNotNull(meta?.name, app.serverUrl).joinToString(" · "), color = muted)
+            OutlinedButton(onClick = onMealPreferences, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.settings_meal_preferences))
+            }
+            if (onAdmin != null) {
+                OutlinedButton(onClick = onAdmin, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(R.string.settings_admin_panel))
+                }
+            }
             Button(onClick = vm::changeDormitory, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.settings_change_dormitory))
             }

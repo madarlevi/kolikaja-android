@@ -23,6 +23,7 @@
 
 package io.github.madarlevi.kolikaja.api.models
 
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSource
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -31,7 +32,9 @@ import kotlinx.serialization.Contextual
 /**
  * @param commentsEnabled
  * @param photosEnabled
+ * @param userPhotoUploadsEnabled
  * @param stockPhotosEnabled
+ * @param stockPhotoSources Must name only sources the instance offers (`422` otherwise); an empty list disables all.
  * @param ratingWindowDays
  */
 @Serializable
@@ -44,8 +47,15 @@ data class DormitorySettingsInput (
     @SerialName(value = "photos_enabled")
     val photosEnabled: kotlin.Boolean? = null,
 
+    @SerialName(value = "user_photo_uploads_enabled")
+    val userPhotoUploadsEnabled: kotlin.Boolean? = null,
+
     @SerialName(value = "stock_photos_enabled")
     val stockPhotosEnabled: kotlin.Boolean? = null,
+
+    /* Must name only sources the instance offers (`422` otherwise); an empty list disables all. */
+    @SerialName(value = "stock_photo_sources")
+    val stockPhotoSources: kotlin.collections.Set<@Contextual StockPhotoSource>? = null,
 
     @SerialName(value = "rating_window_days")
     val ratingWindowDays: kotlin.Int? = null

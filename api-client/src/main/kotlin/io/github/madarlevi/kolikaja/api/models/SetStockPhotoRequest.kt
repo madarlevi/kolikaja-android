@@ -23,6 +23,7 @@
 
 package io.github.madarlevi.kolikaja.api.models
 
+import io.github.madarlevi.kolikaja.api.models.StockPhotoSource
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerialName
@@ -34,8 +35,11 @@ import kotlinx.serialization.encoding.Encoder
 
 /**
  * @param dishName Dish name as on the menu; matched case-insensitively with collapsed spaces.
- * @param mode `unsplash`: use the photo `unsplash_id` for this dish name. `none`: never show an internet photo for this dish name. `auto`: forget the choice; the server picks a photo automatically again. 
+ * @param mode `photo`: use the photo `source_id` of `source` for this dish name. `unsplash`: the same with `unsplash_id` (older clients). `none`: never show an internet photo for this dish name. `auto`: forget the choice; the server picks a photo automatically again (with `search_words` when given). 
  * @param unsplashId
+ * @param source
+ * @param sourceId The photo's identifier at its source (Wikimedia Commons uses the page id).
+ * @param searchWords Only with `auto`: words the automatic search uses for this dish name instead of the built-in translation (for example \"cottage cheese bar\"). `null` removes the override; omitted keeps it. 
  */
 @Serializable
 
@@ -45,22 +49,34 @@ data class SetStockPhotoRequest (
     @SerialName(value = "dish_name")
     val dishName: kotlin.String,
 
-    /* `unsplash`: use the photo `unsplash_id` for this dish name. `none`: never show an internet photo for this dish name. `auto`: forget the choice; the server picks a photo automatically again.  */
+    /* `photo`: use the photo `source_id` of `source` for this dish name. `unsplash`: the same with `unsplash_id` (older clients). `none`: never show an internet photo for this dish name. `auto`: forget the choice; the server picks a photo automatically again (with `search_words` when given).  */
     @SerialName(value = "mode")
     val mode: SetStockPhotoRequest.Mode,
 
     @SerialName(value = "unsplash_id")
-    val unsplashId: kotlin.String? = null
+    val unsplashId: kotlin.String? = null,
+
+    @Contextual @SerialName(value = "source")
+    val source: StockPhotoSource? = null,
+
+    /* The photo's identifier at its source (Wikimedia Commons uses the page id). */
+    @SerialName(value = "source_id")
+    val sourceId: kotlin.String? = null,
+
+    /* Only with `auto`: words the automatic search uses for this dish name instead of the built-in translation (for example \"cottage cheese bar\"). `null` removes the override; omitted keeps it.  */
+    @SerialName(value = "search_words")
+    val searchWords: kotlin.String? = null
 
 ) {
 
     /**
-     * `unsplash`: use the photo `unsplash_id` for this dish name. `none`: never show an internet photo for this dish name. `auto`: forget the choice; the server picks a photo automatically again. 
+     * `photo`: use the photo `source_id` of `source` for this dish name. `unsplash`: the same with `unsplash_id` (older clients). `none`: never show an internet photo for this dish name. `auto`: forget the choice; the server picks a photo automatically again (with `search_words` when given). 
      *
-     * Values: UNSPLASH,NONE,AUTO
+     * Values: PHOTO,UNSPLASH,NONE,AUTO
      */
     @Serializable
     enum class Mode(val value: kotlin.String) {
+        @SerialName(value = "photo") PHOTO("photo"),
         @SerialName(value = "unsplash") UNSPLASH("unsplash"),
         @SerialName(value = "none") NONE("none"),
         @SerialName(value = "auto") AUTO("auto");
