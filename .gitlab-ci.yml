@@ -25,11 +25,11 @@ variables:
   NODE_MAJOR: "24"
   ACTIONLINT_VERSION: "v1.7.12"
   SECRET_DETECTION_HISTORIC_SCAN: "true"
-  GRADLE_VERSION: "8.14.3"
+  GRADLE_VERSION: "9.9.3"
   # distributionSha256Sum of gradle-wrapper.properties
-  GRADLE_SHA256: "bd71102213493060956ec229d946beee57158dbd89d0e62b91bca0fa2c5f3531"
+  GRADLE_SHA256: "4f2135b741f272acc88c168a52202a0a63fceee0cd61ee753da79694cd2b1e4b"
   ANDROID_CMDLINE_TOOLS: "11076708"
-  ANDROID_PLATFORM: "android-36"
+  ANDROID_PLATFORM: "android-37"
   ANDROID_BUILD_TOOLS: "36.0.0"
   ANDROID_HOME: "/opt/android-sdk"
   ANDROID_SDK_ROOT: "/opt/android-sdk"
@@ -79,9 +79,8 @@ actionlint:
     - go run "github.com/rhysd/actionlint/cmd/actionlint@${ACTIONLINT_VERSION}" -color
 
 # GitHub "Android (ktlint, detekt, unit tests, assembleDebug)": JDK 17 Temurin, Android SDK,
-# Gradle 8.14.3 (the wrapper JAR is not committed, A-09), same Gradle command.
-# SDK packages: cmdline-tools (version above), platform-tools, platforms;android-36 (compileSdk/
-# targetSdk 36, gradle/libs.versions.toml), build-tools;36.0.0 (the AGP 8.13 default).
+# Gradle 9.9.3 (the wrapper JAR is not committed, A-09), same Gradle command.
+# SDK packages: cmdline-tools (version above), platform-tools, platforms;android-37 (compileSdk 37, gradle/libs.versions.toml), build-tools;36.0.0 (the AGP 8.13 default).
 android:
   stage: test
   needs: [contract]

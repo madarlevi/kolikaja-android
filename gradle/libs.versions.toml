@@ -2,13 +2,13 @@
 # Copyright (C) 2026 madarlevi
 #
 # Versions verified against the official Maven metadata on 2026-11-28 (docs/DECISIONS.md A-07).
-# AGP stays on 8.13 (compileSdk 36): the newest lifecycle/navigation releases need AGP 9.2+ and
-# compileSdk 37, which is a separate upgrade.
+# AGP 9.5 with its built-in Kotlin support (no org.jetbrains.kotlin.android plugin), Gradle 9.9.3,
+# compileSdk 37 (OkHttp 5.5 and Coil 3.5+ require it); targetSdk stays 36 (A-21).
 
 [versions]
-agp = "8.13.2"
+agp = "9.5.3"
 kotlin = "2.4.21"
-compileSdk = "36"
+compileSdk = "37"
 targetSdk = "36"
 minSdk = "26"
 jvmTarget = "17"
@@ -22,9 +22,9 @@ composeBom = "2025.10.00"
 coroutines = "1.11.0"
 serialization = "1.13.0"
 retrofit = "3.0.0"
-okhttp = "4.12.0"
-# Coil 3.4.0 depends on OkHttp 4.12.0 (its POM), the version the app uses. Coil 3.5+ needs compileSdk 37 / Compose 1.12 (AGP 9.1+), see A-17.
-coil = "3.4.0"
+okhttp = "5.5.1"
+# Coil 3.6 needs compileSdk 37 (A-21); the app and Coil share one OkHttp version.
+coil = "3.6.3"
 # Already on the classpath through Coil (1.4.2); now a direct dependency for the EXIF orientation of upload photos (A-18).
 exifinterface = "1.4.2"
 junit = "4.13.2"
@@ -62,7 +62,6 @@ junit = { module = "junit:junit", version.ref = "junit" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
