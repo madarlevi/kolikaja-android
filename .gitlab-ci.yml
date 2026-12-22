@@ -80,7 +80,8 @@ actionlint:
 
 # GitHub "Android (ktlint, detekt, unit tests, assembleDebug)": JDK 17 Temurin, Android SDK,
 # Gradle 9.9.3 (the wrapper JAR is not committed, A-09), same Gradle command.
-# SDK packages: cmdline-tools (version above), platform-tools, platforms;android-37 (compileSdk 37, gradle/libs.versions.toml), build-tools;36.0.0 (the AGP 8.13 default).
+# SDK packages: cmdline-tools (version above), platform-tools, platforms;android-37 (compileSdk 37,
+# gradle/libs.versions.toml), build-tools;36.0.0 (the AGP 9.5 default).
 android:
   stage: test
   needs: [contract]
