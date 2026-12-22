@@ -45,7 +45,7 @@ metadata file in `docs/fdroid/`, and the step-by-step submission guide in [docs/
   committed client differs.
 
 ## Development
-- Requirements: JDK 17, Android SDK (compileSdk 36), Gradle 8.14.3 (pinned in
+- Requirements: JDK 17, Android SDK (compileSdk 37), Gradle 9.9.3 (pinned in
   `gradle/wrapper/gradle-wrapper.properties`; Android Studio uses it), Node.js for the pinned OpenAPI
   Generator wrapper.
 - Regenerate the client: `scripts/gen-client.sh`
